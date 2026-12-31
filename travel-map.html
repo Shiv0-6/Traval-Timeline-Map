@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My 2026 · Selected Journeys</title>
 
-  <!-- Leaflet 1.9.4 & AntPath -->
   <!-- Leaflet 1.9.4 -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -478,7 +477,9 @@
     body.clean-record #controls,
     body.clean-record #trip-strip,
     body.clean-record .leaflet-control-zoom,
-    body.clean-record #record-hint {
+    body.clean-record #record-hint,
+    body.clean-record #prog-track,
+    body.clean-record #legend {
       opacity: 0 !important;
       pointer-events: none !important;
     }
@@ -1000,7 +1001,7 @@
   <div id="info" style="display:none">
     <div id="mode-label">📍 Base · NCR</div>
     <div id="trip-tag">Base · NCR</div>
-    <div id="loc-name">Greater Noida</div>
+    <div id="loc-name">Base · NCR</div>
     <div id="loc-desc"></div>
     <div id="loc-date">January 2026</div>
     <div id="season-badge" style="display:none">❄️ Winter</div>
@@ -1042,7 +1043,7 @@
   <!-- Bottom-Left Live Counters -->
   <div id="stats" style="display:none">
     <div><div class="stat-val" id="s-trips">0</div><div class="stat-lbl">Journeys</div></div>
-    <div><div class="stat-val" id="s-places">1</div><div class="stat-lbl">Places</div></div>
+    <div><div class="stat-val" id="s-places">0</div><div class="stat-lbl">Places</div></div>
   </div>
 
   <div id="year-wm" style="display:none">2026</div>
@@ -1174,7 +1175,7 @@
   // ═══════════════════════════════════════════════════════════════════════════════
   // 2. ROUTE DATA, WAYPOINTS & CAMERA PRESETS
   // ═══════════════════════════════════════════════════════════════════════════════
-  const BASE = [28.486424, 77.514671]; // Greater Noida, NCR
+  const BASE = [28.486424, 77.514671]; // NCR
   const EASTERN_UP = [26.2950, 83.9230];
   const ANAND_VIHAR = [28.6469, 77.3160];
   const LUCKNOW = [26.8467, 80.9462];
@@ -1224,12 +1225,13 @@
   };
 
   const WP = [
-    { p: BASE,                n: 'Greater Noida',          d: 'Jan 1, 2026',   t: 'Base · NCR',           tn: 0, mode: 'car' },
+    { p: BASE,                n: 'NCR',          d: 'Jan 1, 2026',   t: 'Base · NCR',           tn: 0, mode: 'car' },
 
     // Mathura & Vrindavan
     { p: [27.4924, 77.6737],  n: 'Mathura',                d: 'Jan 31, 2026',  t: 'Mathura & Vrindavan',  tn: 1, mode: 'car',   desc: 'Birthplace of Lord Krishna', spot: 'temple' },
+    { p: [27.5046, 77.6893],  n: 'Keshi Ghat',             d: 'Feb 1, 2026',   t: 'Mathura & Vrindavan',  tn: 1, mode: 'car',   desc: 'Sacred bathing ghat on the Yamuna', spot: 'temple', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Keshi_Ghat,_Vrindavan.jpg?width=320' },
     { p: [27.5806, 77.6960],  n: 'Vrindavan',              d: 'Feb 2, 2026',   t: 'Mathura & Vrindavan',  tn: 1, mode: 'car',   desc: 'Prem Mandir & sacred groves', spot: 'temple', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Prem_Mandir_vrindavan.jpg?width=320' },
-    { p: BASE,                n: 'Greater Noida',          d: 'Feb 3, 2026',   t: 'Base · NCR',           tn: 0, mode: 'car' },
+    { p: BASE,                n: 'NCR',          d: 'Feb 3, 2026',   t: 'Base · NCR',           tn: 0, mode: 'car' },
 
     // Old & New Delhi Day Tour
     { p: [28.5535, 77.2588],  n: 'Lotus Temple',           d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Bahá\'í House of Worship', spot: 'temple', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lotus_Temple,_New_Delhi.jpg?width=320' },
@@ -1238,11 +1240,11 @@
     { p: [28.6129, 77.2295],  n: 'India Gate',             d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Kartavya Path & war memorial', spot: 'gateway', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/India_Gate_in_New_Delhi_03-2016.jpg?width=320' },
     { p: [28.6507, 77.2334],  n: 'Jama Masjid',            d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Historic Old Delhi mosque', spot: 'temple' },
     { p: [28.6562, 77.2410],  n: 'Lal Qila (Red Fort)',    d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Historic Mughal fortress', spot: 'fort', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Red_Fort_in_Delhi_03-2016_img3.jpg?width=320' },
-    { p: BASE,                n: 'Greater Noida',          d: 'Feb 8, 2026',   t: 'Base · NCR',           tn: 0, mode: 'car' },
+    { p: BASE,                n: 'NCR',          d: 'Feb 8, 2026',   t: 'Base · NCR',           tn: 0, mode: 'car' },
 
     // Eastern UP (March) — Train via Anand Vihar outbound, Bus via Yamuna Expressway return
     { p: EASTERN_UP,          n: 'Eastern UP',             d: 'Mar 5, 2026',   t: 'Eastern UP',           tn: 3, mode: 'train', via: [ANAND_VIHAR, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: true },
-    { p: BASE,                n: 'Greater Noida',          d: 'Mar 14, 2026',  t: 'Base · NCR',           tn: 0, mode: 'bus',   via: [GORAKHPUR, LUCKNOW, YAMUNA_EXPWY] },
+    { p: BASE,                n: 'NCR',          d: 'Mar 14, 2026',  t: 'Base · NCR',           tn: 0, mode: 'bus',   via: [GORAKHPUR, LUCKNOW, YAMUNA_EXPWY] },
 
     // Uttarakhand Circuit (5-Day Trip · Bus to Dehradun, Motorcycle & Trek Loop)
     { p: [29.9457, 78.1642],  n: 'Haridwar',               d: 'Mar 27, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'bus',   desc: 'Har Ki Pauri · Gateway to the hills', spot: 'river', camBounds: [[29.94, 77.98], [30.54, 79.24]], camMaxZoom: 9 },
@@ -1268,7 +1270,7 @@
     { p: [30.3438, 77.9996],  n: 'Forest Research Inst.',  d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Heritage FRI campus · Dehradun', spot: 'monument' },
     { p: [30.2512, 77.9977],  n: 'Buddha Temple',          d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Mindrolling Monastery · Dehradun', spot: 'temple' },
     { p: [30.3165, 78.0322],  n: 'Dehradun',               d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, fitNextLeg: true, fitMaxZoom: 8 },
-    { p: BASE,                n: 'Greater Noida',          d: 'Apr 2, 2026',   t: 'Base · NCR',           tn: 0, mode: 'bus' },
+    { p: BASE,                n: 'NCR',          d: 'Apr 2, 2026',   t: 'Base · NCR',           tn: 0, mode: 'bus' },
 
     // Delhi Heritage Tour (April — Full 6-Stop Exploration)
     { p: [28.6127, 77.2773],  n: 'Akshardham Temple',      d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'Grand architectural monument', spot: 'temple', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Akshardham_Delhi.jpg?width=320' },
@@ -1277,7 +1279,7 @@
     { p: [28.5931, 77.2197],  n: 'Lodhi Garden',           d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: '15th-century tombs & lush gardens', spot: 'hills', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lodhi_Garden.jpg?width=320' },
     { p: [28.6264, 77.2091],  n: 'Bangla Sahib',           d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'Golden dome & peaceful Sarovar', spot: 'temple' },
     { p: [28.6315, 77.2167],  n: 'Connaught Place',        d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'Evening stroll in central New Delhi' },
-    { p: BASE,                n: 'Greater Noida',          d: 'Apr 30, 2026',  t: 'Base · NCR',           tn: 0, mode: 'car' },
+    { p: BASE,                n: 'NCR',          d: 'Apr 30, 2026',  t: 'Base · NCR',           tn: 0, mode: 'car' },
 
     // Eastern UP → Mumbai
     { p: EASTERN_UP,          n: 'Eastern UP',             d: 'May 25, 2026',  t: 'Eastern UP → Mumbai',  tn: 6, mode: 'train', via: [ANAND_VIHAR, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: 1850, fitNextLeg: true, fitMaxZoom: 6 },
@@ -1293,29 +1295,29 @@
     { p: [19.0368, 72.8172],  n: 'Bandra–Worli Sea Link',  d: 'Jun 15, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Cable-stayed bridge over Mahim Bay', spot: 'bridge', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mumbai_Bandra-Worli_Sea_Link.jpg?width=320' },
     { p: [19.0988, 72.8265],  n: 'Juhu Beach',             d: 'Jun 16, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Evening breeze by the Arabian Sea', spot: 'coast' },
     { p: [19.0540, 72.8402],  n: 'Bandra Terminus',        d: 'Jun 17, 2026',  t: 'Mumbai → Delhi NCR',   tn: 6, mode: 'car',   noLabel: true, desc: 'Departing Mumbai by train to Delhi', dwellAt: 1300, fitNextLeg: true, fitMaxZoom: 6 },
-    { p: BASE,                n: 'Greater Noida',          d: 'Jun 18, 2026',  t: 'Base · NCR',           tn: 0, mode: 'train', via: [[22.3072, 73.1812], [26.9124, 75.7873]] },
+    { p: BASE,                n: 'NCR',          d: 'Jun 18, 2026',  t: 'Base · NCR',           tn: 0, mode: 'train', via: [[22.3072, 73.1812], [26.9124, 75.7873]] },
 
     // Lucknow
     { p: LUCKNOW,             n: 'Lucknow',                d: 'Oct 17, 2026',  t: 'Lucknow',              tn: 7, mode: 'car',   via: [YAMUNA_EXPWY], desc: 'City of Nawabs & Bara Imambara', spot: 'monument', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bara_Imambara_Lucknow.jpg?width=320', dwellAt: 1300 },
-    { p: BASE,                n: 'Greater Noida',          d: 'Oct 19, 2026',  t: 'Base · NCR',           tn: 0, mode: 'car',   via: [YAMUNA_EXPWY] },
+    { p: BASE,                n: 'NCR',          d: 'Oct 19, 2026',  t: 'Base · NCR',           tn: 0, mode: 'car',   via: [YAMUNA_EXPWY] },
 
     // Eastern UP (November)
     { p: EASTERN_UP,          n: 'Eastern UP',             d: 'Nov 6, 2026',   t: 'Eastern UP',           tn: 8, mode: 'bus',   via: [YAMUNA_EXPWY, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: true },
-    { p: BASE,                n: 'Greater Noida',          d: 'Nov 16, 2026',  t: 'Base · NCR',           tn: 0, mode: 'train', via: [GORAKHPUR, LUCKNOW, ANAND_VIHAR], desc: 'Back home in NCR' },
+    { p: BASE,                n: 'NCR',          d: 'Nov 16, 2026',  t: 'Base · NCR',           tn: 0, mode: 'train', via: [GORAKHPUR, LUCKNOW, ANAND_VIHAR], desc: 'Back home in NCR' },
 
     // Year-End NCR Loops (Nov–Dec · Coordinates animated without displaying sector/block names)
     { p: NOIDA_NCR,           n: 'Noida, NCR',             d: 'Nov 24, 2026',  t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
-    { p: BASE,                n: 'Greater Noida',          d: 'Dec 4, 2026',   t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
+    { p: BASE,                n: 'NCR',          d: 'Dec 4, 2026',   t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
     { p: NOIDA_NCR,           n: 'Noida, NCR',             d: 'Dec 12, 2026',  t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
-    { p: BASE,                n: 'Greater Noida',          d: 'Dec 19, 2026',  t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
+    { p: BASE,                n: 'NCR',          d: 'Dec 19, 2026',  t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
     { p: NOIDA_NCR,           n: 'Noida, NCR',             d: 'Dec 26, 2026',  t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
-    { p: BASE,                n: 'Greater Noida',          d: 'Dec 31, 2026',  t: 'Base · NCR',           tn: 0, mode: 'moto',  noLabel: true, desc: 'Wrapping up 2026 in NCR' }
+    { p: BASE,                n: 'NCR',          d: 'Dec 31, 2026',  t: 'Base · NCR',           tn: 0, mode: 'moto',  noLabel: true, desc: 'Wrapping up 2026 in NCR' }
   ];
 
   // ═══════════════════════════════════════════════════════════════════════════════
   // 3. OSRM ROUTING WITH CHAIKIN SMOOTHING, DISTANCE RESAMPLING & CACHING
   // ═══════════════════════════════════════════════════════════════════════════════
-  const CACHE_KEY = 'travel_2026_routes_v14';
+  const CACHE_KEY = 'travel_2026_routes_v16';
 
   function haversineKm(a, b) {
     const R = 6371;
@@ -1399,7 +1401,7 @@
     }
 
     const coordStr = anchors.map(p => `${p[1].toFixed(5)},${p[0].toFixed(5)}`).join(';');
-    const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=simplified&geometries=geojson`;
+    const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`;
 
     try {
       const ctrl = new AbortController();
@@ -1725,7 +1727,7 @@
   let dwellUntil = 0;
   let activeTrip = -1;
   let visitedTrips  = new Set();
-  let visitedPlaces = new Set(['Greater Noida']);
+  let visitedPlaces = new Set();
   let smoothHeading = 0;
 
   let committedLayers = [];
@@ -1763,6 +1765,7 @@
     if (liveTipGlow) { map.removeLayer(liveTipGlow); liveTipGlow = null; }
     if (cometLine)   { map.removeLayer(cometLine);   cometLine   = null; }
     cometPts = [];
+    cachedMoverRing = null;
 
     if (activePlaceMarker) { map.removeLayer(activePlaceMarker); activePlaceMarker = null; }
     if (destTarget)        { map.removeLayer(destTarget);        destTarget        = null; }
@@ -1922,7 +1925,7 @@
     const color = TC[wp.tn] || '#ffb300';
 
     if (wp.tn > 0) visitedTrips.add(wp.tn);
-    if (wp.n && wp.n !== 'Greater Noida') visitedPlaces.add(wp.n);
+    if (wp.n && wp.n !== 'NCR') visitedPlaces.add(wp.n);
 
     document.getElementById('s-trips').textContent  = visitedTrips.size;
     document.getElementById('s-places').textContent = visitedPlaces.size;
@@ -1960,7 +1963,7 @@
 
     // Zoom into Mumbai coastline on arrival
     if (wp.n === 'Mumbai' && autoCam) {
-      flyToRouteBounds([[18.915, 72.795], [19.108, 72.868]], 12, 1.35);
+      flyToRouteBounds([[18.92, 72.80], [19.06, 72.845]], 13, 1.5);
     }
   }
 
@@ -2079,13 +2082,49 @@
     document.getElementById('year-end').classList.remove('ye-open');
 
     visitedTrips  = new Set();
-    visitedPlaces = new Set(['Greater Noida']);
-    lastIntIdx = -1;
+    visitedPlaces = new Set();
     curFloat   = clamped;
     dwellUntil = 0;
 
-    for (let i = 0; i <= clamped; i++) {
-      commitVertex(i);
+    // Batch-build trail polylines grouped by leg (single canvas render per leg)
+    if (clamped >= 0) {
+      const legs = [];
+      let curLeg = null;
+      for (let i = 0; i <= clamped; i++) {
+        const pt = timelinePts[i];
+        if (!curLeg || pt.legIdx !== curLeg.legIdx) {
+          curLeg = { legIdx: pt.legIdx, mode: pt.mode, color: pt.color, pts: [] };
+          legs.push(curLeg);
+        }
+        curLeg.pts.push([pt.lat, pt.lng]);
+      }
+      for (const leg of legs) {
+        if (leg.pts.length < 1) continue;
+        const st = styleForMode(leg.mode, leg.color);
+        activeGlow = L.polyline(leg.pts, {
+          renderer: routeCanvas, color: leg.color, weight: st.weight + 5,
+          opacity: 0.22, lineCap: 'round', lineJoin: 'round', interactive: false
+        }).addTo(map);
+        activeLine = L.polyline(leg.pts, {
+          renderer: routeCanvas, color: st.color, weight: st.weight,
+          dashArray: st.dashArray, opacity: st.opacity,
+          lineCap: 'round', lineJoin: 'round', interactive: false
+        }).addTo(map);
+        committedLayers.push(activeGlow, activeLine);
+        activeLineLeg = leg.legIdx;
+      }
+
+      // Restore live-tip polylines for the current leg
+      const curPtTip = timelinePts[clamped];
+      const stTip = styleForMode(curPtTip.mode, curPtTip.color);
+      liveTipGlow = L.polyline([], {
+        renderer: routeCanvas, color: curPtTip.color, weight: stTip.weight + 5,
+        opacity: 0.24, lineCap: 'round', interactive: false
+      }).addTo(map);
+      liveTipLine = L.polyline([], {
+        renderer: routeCanvas, color: stTip.color, weight: stTip.weight,
+        opacity: 0.98, lineCap: 'round', interactive: false
+      }).addTo(map);
     }
     lastIntIdx = clamped;
 
@@ -2094,7 +2133,7 @@
       if (wpStartIdx[w] <= clamped) {
         lastWp = w;
         if (WP[w].tn > 0) visitedTrips.add(WP[w].tn);
-        if (WP[w].n && WP[w].n !== 'Greater Noida') visitedPlaces.add(WP[w].n);
+        if (WP[w].n && WP[w].n !== 'NCR') visitedPlaces.add(WP[w].n);
       }
     }
     document.getElementById('s-trips').textContent  = visitedTrips.size;
@@ -2240,7 +2279,7 @@
     if (!timelinePts.length) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    seekToIndex(ratio * (timelinePts.length - 1), false);
+    seekToIndex(ratio * (timelinePts.length - 1), playing);
   });
 
   // Keyboard shortcuts
@@ -2263,6 +2302,12 @@
   window.onload = async function () {
     try {
       await loadAllRoutes();
+
+      if (!timelinePts.length) {
+        document.getElementById('loader-text').textContent = 'No route data loaded. Please refresh.';
+        return;
+      }
+
       buildTripStrip();
 
       // Fade out loader and reveal UI
@@ -2273,7 +2318,7 @@
       ['month-ribbon', 'info', 'stats', 'year-wm', 'legend', 'trip-strip', 'controls', 'prog-track']
         .forEach(id => { document.getElementById(id).style.display = ''; });
 
-      // Position initial marker & HUD at Greater Noida
+      // Position initial marker & HUD at NCR base
       seekToIndex(0, false);
 
       // Brief cinematic opening title card, then auto-start playback
