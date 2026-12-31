@@ -1,0 +1,2445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sibbu · 2026 Year in Travel</title>
+
+  <!-- Leaflet 1.9.4 & AntPath -->
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #07080c;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      color: #fff;
+      user-select: none;
+    }
+
+    /* ── Loader ── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #111420 0%, #07080c 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: opacity 0.6s ease;
+    }
+    #loader h1 {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+    #loader h1 span {
+      color: #ffb300;
+      text-shadow: 0 0 24px rgba(255, 179, 0, 0.5);
+    }
+    #loader-track {
+      width: min(340px, 80vw);
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    #loader-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffb300, #ff5722);
+      border-radius: 4px;
+      transition: width 0.25s ease;
+      box-shadow: 0 0 12px rgba(255, 179, 0, 0.6);
+    }
+    #loader-text {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      letter-spacing: 0.6px;
+    }
+
+    /* ── Map Container ── */
+    #map {
+      width: 100vw;
+      height: 100vh;
+    }
+    .leaflet-container { background: #07080c !important; }
+    .leaflet-control-zoom {
+      margin-top: 56px !important;
+      margin-left: 16px !important;
+      border: none !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+    }
+    .leaflet-control-zoom a {
+      background: rgba(12, 14, 20, 0.85) !important;
+      color: rgba(255, 255, 255, 0.85) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      backdrop-filter: blur(12px);
+      width: 34px !important;
+      height: 34px !important;
+      line-height: 32px !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background: rgba(255, 255, 255, 0.14) !important;
+    }
+
+    /* ── Ultra-Subtle Custom State Labels (Zero City Clutter) ── */
+    .state-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.24);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ── Cinematic Letterbox Bars ── */
+    #lbox-t, #lbox-b {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: #000;
+      z-index: 380;
+      pointer-events: none;
+    }
+    #lbox-t { top: 0; }
+    #lbox-b { bottom: 0; }
+
+    /* ── Vignette & Night Overlay ── */
+    /* ── Vignette ── */
+    #vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 400;
+      background: radial-gradient(ellipse at center, transparent 54%, rgba(0, 0, 0, 0.48) 100%);
+    }
+
+    /* ── Info HUD (Top Left) ── */
+    #info {
+      position: fixed;
+      top: 52px;
+      left: 64px;
+      z-index: 500;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.4s ease;
+      max-width: min(380px, 75vw);
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(10, 12, 18, 0.72), rgba(10, 12, 18, 0.42));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-left: 3.5px solid var(--hud-accent, #ffb300);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+    body.clean-record #info {
+      left: 36px;
+    }
+
+    /* ── Broadcast 2026 Month Ribbon (Top Center) ── */
+    #month-ribbon {
+      position: fixed;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(10, 12, 18, 0.68);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    }
+    .m-item {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.28);
+      padding: 3px 6px;
+      border-radius: 999px;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .m-item.m-past {
+      color: rgba(255, 255, 255, 0.52);
+    }
+    .m-item.m-active {
+      color: #07080c;
+      background: var(--m-accent, #ffb300);
+      box-shadow: 0 0 14px var(--m-accent, #ffb300);
+      transform: scale(1.06);
+    }
+
+    /* ── Cinematic Opening Title Card ── */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 880;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(7, 8, 12, 0.55) 0%, rgba(7, 8, 12, 0.85) 100%);
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+    #intro-overlay.show {
+      opacity: 1;
+    }
+    .intro-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #ffb300;
+      margin-bottom: 10px;
+    }
+    .intro-main {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: #fff;
+      text-shadow: 0 8px 40px rgba(0, 0, 0, 0.9);
+    }
+    .intro-sub {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+      margin-top: 10px;
+    }
+    #mode-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    #trip-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #ffb300;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+    #loc-name {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.95);
+    }
+    #loc-desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.65);
+      letter-spacing: 0.2px;
+      margin-bottom: 6px;
+      font-style: italic;
+      display: none;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+    #loc-date {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.48);
+      letter-spacing: 0.6px;
+    }
+    #season-badge {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(12, 14, 22, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.75);
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Legend (Top Right) ── */
+    #legend {
+      position: fixed;
+      top: 52px;
+      right: 32px;
+      z-index: 500;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      align-items: flex-end;
+      background: rgba(10, 12, 18, 0.55);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 0.6px;
+    }
+
+    /* ── Elevation Badge ── */
+    #elev-badge {
+      position: fixed;
+      bottom: 92px;
+      right: 32px;
+      z-index: 500;
+      pointer-events: none;
+      text-align: right;
+      display: none;
+      background: rgba(10, 12, 18, 0.7);
+      backdrop-filter: blur(12px);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.15);
+    }
+    #elev-val {
+      font-size: 26px;
+      font-weight: 900;
+      color: #fbbf24;
+      line-height: 1.1;
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.5);
+    }
+    #elev-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* ── Stats (Bottom Left) ── */
+    #stats {
+      position: fixed;
+      bottom: 52px;
+      left: 32px;
+      z-index: 500;
+      pointer-events: none;
+      display: flex;
+      gap: 28px;
+    }
+    .stat-val {
+      font-size: 30px;
+      font-weight: 900;
+      color: #ffb300;
+      line-height: 1;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+    }
+    .stat-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.42);
+      margin-top: 4px;
+    }
+
+    /* ── Year Watermark ── */
+    #year-wm {
+      position: fixed;
+      bottom: 8px;
+      right: 16px;
+      z-index: 400;
+      font-size: clamp(90px, 14vw, 170px);
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.04);
+      pointer-events: none;
+      line-height: 0.9;
+      letter-spacing: -6px;
+    }
+
+    /* ── Interactive Trip Selector Strip ── */
+    #trip-strip {
+      position: fixed;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 520;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(10, 12, 18, 0.78);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65);
+      max-width: min(92vw, 760px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    #trip-strip::-webkit-scrollbar { display: none; }
+    .trip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.65);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .trip-pill:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+    }
+    .trip-pill.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--pill-c, #ffb300);
+      box-shadow: 0 0 14px var(--pill-glow, rgba(255, 179, 0, 0.45));
+    }
+    .trip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pill-c, #ffb300);
+      box-shadow: 0 0 8px var(--pill-c, #ffb300);
+      flex-shrink: 0;
+    }
+
+    /* ── Controls (Bottom Right) ── */
+    #controls {
+      position: fixed;
+      bottom: 48px;
+      right: 24px;
+      z-index: 520;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .btn {
+      background: rgba(12, 14, 22, 0.86);
+      color: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      transition: all 0.18s ease;
+      backdrop-filter: blur(14px);
+    }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .btn.active-btn {
+      background: rgba(255, 179, 0, 0.2);
+      border-color: rgba(255, 179, 0, 0.6);
+      color: #ffd54f;
+    }
+
+    /* ── Clean Record Mode (Hides interactive chrome) ── */
+    body.clean-record #controls,
+    body.clean-record #trip-strip,
+    body.clean-record .leaflet-control-zoom,
+    body.clean-record #record-hint {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    #record-toast {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 900;
+      background: rgba(10, 12, 18, 0.88);
+      border: 1px solid rgba(255, 179, 0, 0.45);
+      color: #ffd54f;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    /* ── Progress Bar ── */
+    #prog-track {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      z-index: 600;
+      cursor: pointer;
+      transition: height 0.18s ease;
+    }
+    #prog-track:hover {
+      height: 9px;
+    }
+    #prog-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffb300, #ff5722);
+      box-shadow: 0 0 12px 2px rgba(255, 179, 0, 0.55);
+      pointer-events: none;
+    }
+
+    /* ── Upright Transport Badge + External Rotating Directional Pointer ── */
+    .mover-container {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+    .mover-ring {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .mover-arrow {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 8px solid var(--mc, #ffb300);
+      margin-top: -2px;
+    }
+    .mover-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(8, 10, 16, 0.92);
+      border: 2px solid var(--mc, #ffb300);
+      box-shadow: 0 0 14px var(--mc, #ffb300), 0 4px 14px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    /* ── Place & Summit Highlights ── */
+    @keyframes place-pulse {
+      0%   { transform: scale(1);    opacity: 0.95; }
+      50%  { transform: scale(1.65); opacity: 0.35; }
+      100% { transform: scale(1);    opacity: 0.95; }
+    }
+    .place-highlight {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--hc, #ffb300);
+      box-shadow: 0 0 14px var(--hc, #ffb300);
+      animation: place-pulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes summit-pulse {
+      0%   { transform: scale(1);   opacity: 1;    box-shadow: 0 0 24px var(--hc), 0 0 60px var(--hc); }
+      50%  { transform: scale(2.5); opacity: 0.25; box-shadow: 0 0 40px var(--hc), 0 0 100px var(--hc); }
+      100% { transform: scale(1);   opacity: 1;    box-shadow: 0 0 24px var(--hc), 0 0 60px var(--hc); }
+    }
+    .summit-highlight {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid var(--hc, #fbbf24);
+      background: radial-gradient(circle, rgba(255, 220, 0, 0.22) 0%, transparent 70%);
+      animation: summit-pulse 1.1s ease-in-out infinite;
+    }
+
+    /* ── Arrival Flash Ring ── */
+    @keyframes flash-out {
+      0%   { transform: scale(0.4); opacity: 1; }
+      100% { transform: scale(4.8); opacity: 0; }
+    }
+    .arrive-flash {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2.5px solid var(--fc, #ffb300);
+      animation: flash-out 0.9s ease-out forwards;
+    }
+
+    /* ── Floating Place Labels ── */
+    @keyframes lbl-out {
+      0%, 65% { opacity: 1; transform: translateY(0); }
+      100%    { opacity: 0; transform: translateY(-8px); }
+    }
+    .lbl-fade      { animation: lbl-out 3.2s ease-in-out forwards; }
+    .lbl-fade-long { animation: lbl-out 5.2s ease-in-out forwards; }
+
+    /* ── Scenic Landmark Spotlight Card (Real Landmark Photos) ── */
+    #spot-card {
+      position: fixed;
+      bottom: 112px;
+      left: 50%;
+      transform: translate(-50%, 16px) scale(0.95);
+      z-index: 540;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 16px 8px 8px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(12, 15, 24, 0.88), rgba(10, 12, 18, 0.72));
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7), 0 0 24px var(--spot-glow, rgba(255, 179, 0, 0.25));
+      opacity: 0;
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: min(370px, 88vw);
+    }
+    #spot-card.spot-show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .spot-art {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--spot-bg, linear-gradient(135deg, #1e293b, #0f172a));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+    .spot-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .spot-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .spot-kicker {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--spot-c, #ffb300);
+    }
+    .spot-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.15;
+    }
+    .spot-sub {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* ── Instagram Story 9:16 Vertical Framing Mode ── */
+    body.ig-story {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #030407;
+    }
+    body.ig-story #map {
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: 100vh;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 80px rgba(0, 0, 0, 0.95);
+    }
+    body.ig-story #vignette,
+    body.ig-story #intro-overlay,
+    body.ig-story #lbox-t,
+    body.ig-story #lbox-b,
+    body.ig-story #prog-track {
+      left: 50%;
+      right: auto;
+      width: min(100vw, calc(100vh * 9 / 16));
+      transform: translateX(-50%);
+    }
+    body.ig-story #lbox-t,
+    body.ig-story #lbox-b {
+      height: 10px;
+    }
+    body.ig-story #month-ribbon {
+      top: 14px;
+      padding: 3px 6px;
+      gap: 1px;
+      max-width: min(94vw, calc(100vh * 9 / 16 - 16px));
+    }
+    body.ig-story .m-item {
+      font-size: 7.5px;
+      padding: 2px 3.5px;
+      letter-spacing: 0.4px;
+    }
+    /* Ultra-compact top-left corner HUD so the map center stays 100% visible */
+    body.ig-story #info {
+      left: calc(50% - min(50vw, calc(100vh * 9 / 32)) + 10px);
+      transform: none;
+      top: 42px;
+      width: auto;
+      max-width: min(56vw, calc(100vh * 9 / 16 * 0.58));
+      padding: 7px 10px;
+      border-radius: 10px;
+      border-left-width: 3px;
+      background: rgba(10, 12, 18, 0.68);
+    }
+    body.ig-story #mode-label {
+      font-size: 8.5px;
+      margin-bottom: 2px;
+      letter-spacing: 0.8px;
+    }
+    body.ig-story #trip-tag {
+      font-size: 8.5px;
+      letter-spacing: 1.4px;
+      margin-bottom: 2px;
+    }
+    body.ig-story #loc-name {
+      font-size: 14px;
+      line-height: 1.15;
+      margin-bottom: 2px;
+    }
+    body.ig-story #loc-desc,
+    body.ig-story #season-badge {
+      display: none !important;
+    }
+    body.ig-story #loc-date {
+      font-size: 9.5px;
+    }
+    /* Compact top-right stats corner */
+    body.ig-story #stats {
+      left: auto;
+      right: calc(50% - min(50vw, calc(100vh * 9 / 32)) + 10px);
+      top: 42px;
+      bottom: auto;
+      gap: 10px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: rgba(10, 12, 18, 0.62);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    body.ig-story .stat-val {
+      font-size: 15px;
+    }
+    body.ig-story .stat-lbl {
+      font-size: 7px;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+    body.ig-story #legend,
+    body.ig-story #trip-strip,
+    body.ig-story .leaflet-control-zoom {
+      display: none !important;
+    }
+    /* Compact bottom-right elevation badge */
+    body.ig-story #elev-badge {
+      right: calc(50% - min(50vw, calc(100vh * 9 / 32)) + 10px);
+      bottom: 54px;
+      padding: 5px 10px;
+      border-radius: 9px;
+    }
+    body.ig-story #elev-val {
+      font-size: 14px;
+    }
+    body.ig-story #elev-lbl {
+      font-size: 7.5px;
+    }
+    /* Sleek bottom-left corner spotlight card (never covers map center) */
+    body.ig-story #spot-card {
+      left: calc(50% - min(50vw, calc(100vh * 9 / 32)) + 10px);
+      bottom: 54px;
+      transform: translateY(10px) scale(0.95);
+      padding: 6px 10px 6px 6px;
+      gap: 8px;
+      border-radius: 11px;
+      max-width: min(58vw, calc(100vh * 9 / 16 * 0.6));
+    }
+    body.ig-story #spot-card.spot-show {
+      transform: translateY(0) scale(1);
+    }
+    body.ig-story .spot-art {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+    }
+    body.ig-story .spot-art svg {
+      width: 24px;
+      height: 24px;
+    }
+    body.ig-story .spot-kicker {
+      font-size: 7.5px;
+      letter-spacing: 1.2px;
+    }
+    body.ig-story .spot-title {
+      font-size: 11.5px;
+    }
+    body.ig-story .spot-sub {
+      font-size: 9px;
+    }
+    /* Compact single-row bottom controls */
+    body.ig-story #controls {
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      bottom: 14px;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 4px;
+      width: min(96vw, calc(100vh * 9 / 16 - 12px));
+    }
+    body.ig-story .btn {
+      padding: 5px 7px;
+      font-size: 9.5px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    body.ig-story #year-wm {
+      font-size: 64px;
+      bottom: 48px;
+      right: calc(50% - min(50vw, calc(100vh * 9 / 32)) + 10px);
+    }
+
+    /* ── Destination Preview Ping ── */
+    @keyframes target-ping {
+      0%   { transform: scale(0.5); opacity: 0.9; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .dest-target {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      animation: target-ping 1.6s ease-out infinite;
+    }
+
+    /* ── Year-End Summary Sidebar ── */
+    #year-end {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(310px, 86vw);
+      z-index: 950;
+      display: flex;
+      flex-direction: column;
+      background: rgba(8, 10, 16, 0.95);
+      backdrop-filter: blur(24px);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 46px 24px 32px;
+      transform: translateX(105%);
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      overflow-y: auto;
+    }
+    #year-end.ye-open {
+      transform: translateX(0);
+      pointer-events: all;
+    }
+    .ye-name  { font-size: 10px; font-weight: 700; letter-spacing: 4px; color: rgba(255, 255, 255, 0.38); text-transform: uppercase; margin-bottom: 8px; }
+    .ye-title { font-size: 42px; font-weight: 900; color: #fff; line-height: 1; margin-bottom: 4px; }
+    .ye-sub   { font-size: 11px; font-weight: 700; color: #ffb300; letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 22px; }
+    .ye-rule  { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 0 0 18px; }
+    .ye-grid  { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-bottom: 18px; }
+    .ye-stat-n { font-size: 34px; font-weight: 900; color: #ffb300; line-height: 1; }
+    .ye-stat-l { font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.38); margin-top: 6px; }
+    .ye-trips  { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+    .ye-chip   { font-size: 10px; padding: 4px 10px; border-radius: 999px; font-weight: 600; letter-spacing: 0.3px; }
+    .ye-high   { font-size: 12px; color: rgba(255, 255, 255, 0.45); line-height: 1.8; flex: 1; }
+    .ye-high span { color: rgba(255, 255, 255, 0.88); font-weight: 700; }
+    .ye-replay {
+      background: linear-gradient(135deg, #ffb300, #ff7043);
+      color: #07080c;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 18px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ye-replay:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(255, 179, 0, 0.45);
+    }
+
+    @media (max-width: 900px) {
+      #lbox-t, #lbox-b { height: 14px; }
+      #info {
+        top: 22px;
+        left: 12px;
+        max-width: 58vw;
+        padding: 8px 11px;
+        border-radius: 10px;
+      }
+      #mode-label, #trip-tag { font-size: 9px; margin-bottom: 2px; }
+      #loc-name { font-size: 16px; margin-bottom: 2px; }
+      #loc-desc { display: none !important; }
+      #loc-date { font-size: 10px; }
+      #season-badge { display: none !important; }
+      .leaflet-control-zoom { display: none !important; }
+      #trip-strip { bottom: 60px; padding: 4px 8px; }
+      .trip-pill { font-size: 10px; padding: 4px 9px; }
+      #controls { bottom: 18px; right: 10px; gap: 5px; }
+      .btn { padding: 6px 9px; font-size: 10px; }
+      #stats { top: 22px; right: 12px; bottom: auto; left: auto; gap: 12px; }
+      .stat-val { font-size: 18px; }
+      #spot-card { bottom: 104px; max-width: 82vw; padding: 7px 12px 7px 7px; }
+      #legend { display: none !important; }
+      #month-ribbon { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cinematic Letterbox Bars -->
+  <div id="lbox-t"></div>
+  <div id="lbox-b"></div>
+
+  <!-- Loader Screen -->
+  <div id="loader">
+    <h1>Sibbu &nbsp;·&nbsp; <span>2026</span> &nbsp;Year in Travel</h1>
+    <div id="loader-track"><div id="loader-fill"></div></div>
+    <div id="loader-text">Initializing satellite map & routes...</div>
+  </div>
+
+  <!-- Map & Subtle Edge Vignette -->
+  <div id="map"></div>
+  <div id="vignette"></div>
+
+  <!-- Scenic Landmark Spotlight Card -->
+  <div id="spot-card">
+    <div class="spot-art" id="spot-art"></div>
+    <div class="spot-meta">
+      <div class="spot-kicker" id="spot-kicker">HIGHLIGHT</div>
+      <div class="spot-title" id="spot-title">Chandrashila Summit</div>
+      <div class="spot-sub" id="spot-sub">4,000+ m · Snow Peaks</div>
+    </div>
+  </div>
+
+  <!-- Clean Record Mode Toast -->
+  <div id="record-toast">🎬 Clean Record Mode — Press H to restore controls</div>
+
+  <!-- Broadcast 2026 Month Ribbon -->
+  <div id="month-ribbon" style="display:none">
+    <span class="m-item" data-m="1">JAN</span>
+    <span class="m-item" data-m="2">FEB</span>
+    <span class="m-item" data-m="3">MAR</span>
+    <span class="m-item" data-m="4">APR</span>
+    <span class="m-item" data-m="5">MAY</span>
+    <span class="m-item" data-m="6">JUN</span>
+    <span class="m-item" data-m="7">JUL</span>
+    <span class="m-item" data-m="8">AUG</span>
+    <span class="m-item" data-m="9">SEP</span>
+    <span class="m-item" data-m="10">OCT</span>
+    <span class="m-item" data-m="11">NOV</span>
+    <span class="m-item" data-m="12">DEC</span>
+  </div>
+
+  <!-- Brief Cinematic Opening Title -->
+  <div id="intro-overlay">
+    <div class="intro-kicker">Sibbu · Travel Film</div>
+    <div class="intro-main">2026</div>
+    <div class="intro-sub">A Year Across India</div>
+  </div>
+
+  <!-- Active Trip Info HUD -->
+  <div id="info" style="display:none">
+    <div id="mode-label">📍 Base · NCR</div>
+    <div id="trip-tag">Base · NCR</div>
+    <div id="loc-name">Greater Noida</div>
+    <div id="loc-desc"></div>
+    <div id="loc-date">January 2026</div>
+    <div id="season-badge" style="display:none">❄️ Winter</div>
+  </div>
+
+  <!-- Elevation Counter -->
+  <div id="elev-badge">
+    <div id="elev-lbl">Altitude</div>
+    <div id="elev-val">— m</div>
+  </div>
+
+  <!-- Year-End Summary Sidebar -->
+  <div id="year-end">
+    <div class="ye-name">Sibbu</div>
+    <div class="ye-title">2026</div>
+    <div class="ye-sub">Year in Travel</div>
+    <div class="ye-rule"></div>
+    <div class="ye-grid">
+      <div><div class="ye-stat-n" id="ye-trips">0</div><div class="ye-stat-l">Journeys</div></div>
+      <div><div class="ye-stat-n" id="ye-places">0</div><div class="ye-stat-l">Places</div></div>
+      <div><div class="ye-stat-n" id="ye-states">0</div><div class="ye-stat-l">States</div></div>
+    </div>
+    <div class="ye-rule"></div>
+    <div class="ye-trips" id="ye-chips"></div>
+    <div class="ye-rule"></div>
+    <div class="ye-high">
+      ⛰️ &nbsp;<span>Chandrashila Summit</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;Highest point · 4,000+ m<br><br>
+      🚂 &nbsp;<span>Eastern UP → Mumbai</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;Cross-country rail journey<br><br>
+      🏍️ &nbsp;<span>Uttarakhand Circuit</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;Garhwal ridge &amp; valley loop<br><br>
+      🌊 &nbsp;<span>Mumbai Coastline</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;Arabian Sea &amp; heritage tour<br><br>
+      🔄 &nbsp;<span>Beta 2 ↔ Sector 122</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;Greater Noida &amp; Noida daily loops
+    </div>
+    <button class="ye-replay" onclick="hideYearEnd()">▶ Replay 2026</button>
+  </div>
+
+  <!-- Bottom-Left Live Counters -->
+  <div id="stats" style="display:none">
+    <div><div class="stat-val" id="s-trips">0</div><div class="stat-lbl">Journeys</div></div>
+    <div><div class="stat-val" id="s-places">1</div><div class="stat-lbl">Places</div></div>
+  </div>
+
+  <div id="year-wm" style="display:none">2026</div>
+
+  <!-- Transport Legend -->
+  <div id="legend" style="display:none">
+    <div class="legend-row"><svg width="28" height="6"><line x1="0" y1="3" x2="28" y2="3" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" stroke-dasharray="8 5"/></svg>🚌 Bus</div>
+    <div class="legend-row"><svg width="28" height="6"><line x1="0" y1="3" x2="28" y2="3" stroke="rgba(255,255,255,0.75)" stroke-width="3.5" stroke-dasharray="14 6"/></svg>🚂 Train</div>
+    <div class="legend-row"><svg width="28" height="6"><line x1="0" y1="3" x2="28" y2="3" stroke="rgba(255,255,255,0.75)" stroke-width="3"/></svg>🏍️ / 🚗 Road</div>
+    <div class="legend-row"><svg width="28" height="6"><line x1="0" y1="3" x2="28" y2="3" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-dasharray="3 5"/></svg>🥾 Trek</div>
+  </div>
+
+  <!-- Interactive Trip-Jump Pill Bar -->
+  <div id="trip-strip" style="display:none"></div>
+
+  <!-- Playback Controls -->
+  <div id="controls" style="display:none">
+    <button class="btn" id="ig-btn" onclick="toggleIGStory()" title="9:16 Instagram Story frame (S)">📱 9:16 Story</button>
+    <button class="btn" id="record-btn" onclick="toggleCleanRecord()" title="Hide UI for recording (H)">🎬 Record</button>
+    <button class="btn active-btn" id="follow-btn" onclick="toggleFollow()" title="Smart camera framing">🎥 Auto-Cam</button>
+    <button class="btn" id="speed-btn" onclick="cycleSpeed()">1× Speed</button>
+    <button class="btn" id="play-btn" onclick="togglePlay()">&#9654; Play</button>
+    <button class="btn" onclick="restart()">&#8635; Restart</button>
+  </div>
+
+  <!-- Bottom Progress Bar -->
+  <div id="prog-track" style="display:none"><div id="prog-bar"></div></div>
+
+  <script>
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 1. MAP INITIALIZATION (Clean Satellite Imagery + Minimal State Labels Only)
+  // ═══════════════════════════════════════════════════════════════════════════════
+  const OVERVIEW_CENTER = [24.5, 78.5];
+  const OVERVIEW_ZOOM   = 5;
+
+  const map = L.map('map', {
+    center: OVERVIEW_CENTER,
+    zoom: OVERVIEW_ZOOM,
+    zoomControl: true,
+    attributionControl: false,
+    preferCanvas: true
+  });
+
+  // Hardware-accelerated Canvas renderer eliminates SVG line lag completely
+  const routeCanvas = L.canvas({ padding: 0.65 });
+
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 18
+  }).addTo(map);
+
+  // Custom low-opacity state labels pane (replaces cluttered World_Boundaries_and_Places)
+  map.createPane('stateLabels');
+  map.getPane('stateLabels').style.zIndex = 620;
+  map.getPane('stateLabels').style.pointerEvents = 'none';
+
+  const STATE_LABELS = [
+    { name: 'UTTAR PRADESH',  p: [26.95, 80.75] },
+    { name: 'UTTARAKHAND',    p: [30.18, 79.15] },
+    { name: 'DELHI',          p: [28.66, 77.12] },
+    { name: 'MAHARASHTRA',    p: [19.65, 75.55] },
+    { name: 'MADHYA PRADESH', p: [23.45, 77.85] },
+    { name: 'RAJASTHAN',      p: [26.60, 73.80] }
+  ];
+
+  STATE_LABELS.forEach(s => {
+    L.marker(s.p, {
+      icon: L.divIcon({
+        className: '',
+        html: `<div class="state-label">${s.name}</div>`,
+        iconSize: null,
+        iconAnchor: [55, 8]
+      }),
+      pane: 'stateLabels',
+      interactive: false
+    }).addTo(map);
+  });
+
+  map.createPane('placeNames');
+  map.getPane('placeNames').style.zIndex = 720;
+  map.getPane('placeNames').style.pointerEvents = 'none';
+
+  // ── Map-Anchored Alpine Snow Caps (Directly on Chandrashila & Tungnath Peaks) ──
+  map.createPane('mountainSnow');
+  map.getPane('mountainSnow').style.zIndex = 430;
+  map.getPane('mountainSnow').style.pointerEvents = 'none';
+
+  (function addChandrashilaSnowOverlay() {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svgEl = document.createElementNS(svgNS, 'svg');
+    svgEl.setAttribute('xmlns', svgNS);
+    svgEl.setAttribute('viewBox', '0 0 240 240');
+    svgEl.innerHTML = `
+      <defs>
+        <radialGradient id="snowPeakA" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.92"/>
+          <stop offset="38%"  stop-color="#f0f9ff" stop-opacity="0.72"/>
+          <stop offset="72%"  stop-color="#bae6fd" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="snowRidge" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.82"/>
+          <stop offset="50%"  stop-color="#e0f2fe" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <!-- Chandrashila Summit Snow Cap -->
+      <ellipse cx="148" cy="118" rx="46" ry="34" transform="rotate(-18 148 118)" fill="url(#snowPeakA)"/>
+      <path d="M120,122 Q144,86 174,106 Q192,126 160,142 Q132,146 120,122 Z" fill="url(#snowPeakA)"/>
+      <!-- Tungnath Ridge Snow Drift -->
+      <ellipse cx="104" cy="108" rx="34" ry="22" transform="rotate(14 104 108)" fill="url(#snowRidge)"/>
+      <!-- High Alpine Crest Patches -->
+      <ellipse cx="168" cy="84" rx="28" ry="18" transform="rotate(-25 168 84)" fill="url(#snowRidge)"/>
+      <ellipse cx="132" cy="148" rx="26" ry="15" transform="rotate(20 132 148)" fill="url(#snowRidge)"/>
+      <ellipse cx="78"  cy="126" rx="24" ry="14" transform="rotate(-10 78 126)" fill="url(#snowRidge)"/>
+    `;
+    // Anchored tightly over the Tungnath–Chandrashila high-altitude massif
+    const snowBounds = [[30.468, 79.188], [30.512, 79.254]];
+    L.svgOverlay(svgEl, snowBounds, {
+      pane: 'mountainSnow',
+      interactive: false
+    }).addTo(map);
+  })();
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 2. ROUTE DATA, WAYPOINTS & CAMERA PRESETS
+  // ═══════════════════════════════════════════════════════════════════════════════
+  const BASE = [28.486424, 77.514671]; // Greater Noida, NCR
+  const EASTERN_UP = [26.2950, 83.9230];
+  const ANAND_VIHAR = [28.6469, 77.3160];
+  const LUCKNOW = [26.8467, 80.9462];
+  const GORAKHPUR = [26.7606, 83.3732];
+  const YAMUNA_EXPWY = [27.3200, 77.7800];
+
+  const TC = {
+    0: '#94a3b8',
+    1: '#c084fc', // Mathura & Vrindavan
+    2: '#34d399', // Delhi
+    3: '#60a5fa', // Eastern UP (Mar)
+    4: '#fbbf24', // Uttarakhand Circuit
+    5: '#2dd4bf', // Delhi (Apr)
+    6: '#fb923c', // Eastern UP → Mumbai
+    7: '#a78bfa', // Lucknow
+    8: '#f472b6', // Eastern UP (Nov)
+    9: '#38bdf8'  // Beta 2 ↔ Sector 122 (NCR Daily Loop)
+  };
+
+  const TRIP_META = {
+    1: { short: 'Mathura & Vrindavan', cam: [27.95, 77.60], zoom: 9 },
+    2: { short: 'Old & New Delhi',     cam: [28.58, 77.26], zoom: 11 },
+    3: { short: 'Eastern UP · Mar',    cam: [27.35, 80.80], zoom: 7 },
+    4: { short: 'Uttarakhand',         cam: [30.28, 78.62], zoom: 9 },
+    5: { short: 'Delhi Heritage',      cam: [28.59, 77.25], zoom: 11 },
+    6: { short: 'Mumbai',              cam: [22.40, 78.20], zoom: 6 },
+    7: { short: 'Lucknow',             cam: [27.60, 79.20], zoom: 7 },
+    8: { short: 'Eastern UP · Nov',    cam: [27.35, 80.80], zoom: 7 },
+    9: { short: 'Beta 2 ↔ Sec 122',    cam: [28.532, 77.458], zoom: 12 }
+  };
+
+  const MODE_TEXT = {
+    car:   '🚗 Road',
+    bus:   '🚌 Bus',
+    train: '🚂 Train',
+    moto:  '🏍️ Motorcycle',
+    trek:  '🥾 Trek'
+  };
+
+  const MODE_EMOJI = {
+    car:   '🚗',
+    bus:   '🚌',
+    train: '🚂',
+    moto:  '🏍️',
+    trek:  '🥾'
+  };
+
+  const WP = [
+    { p: BASE,                n: 'Greater Noida',          d: 'Jan 1, 2026',   t: 'Base · NCR',           tn: 0, mode: 'car' },
+
+    // Mathura & Vrindavan
+    { p: [27.4924, 77.6737],  n: 'Mathura',                d: 'Jan 31, 2026',  t: 'Mathura & Vrindavan',  tn: 1, mode: 'car',   desc: 'Birthplace of Lord Krishna', spot: 'temple' },
+    { p: [27.5806, 77.6960],  n: 'Vrindavan',              d: 'Feb 2, 2026',   t: 'Mathura & Vrindavan',  tn: 1, mode: 'car',   desc: 'Prem Mandir & sacred groves', spot: 'temple', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Prem_Mandir_vrindavan.jpg?width=320' },
+    { p: BASE,                n: 'Greater Noida',          d: 'Feb 3, 2026',   t: 'Base · NCR',           tn: 0, mode: 'car' },
+
+    // Old & New Delhi Day Tour
+    { p: [28.5535, 77.2588],  n: 'Lotus Temple',           d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Bahá\'í House of Worship', spot: 'temple', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lotus_Temple,_New_Delhi.jpg?width=320' },
+    { p: [28.5244, 77.1855],  n: 'Qutb Minar',             d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'UNESCO heritage minaret', spot: 'monument', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Qutb_Minar_Minaret_Delhi_India.jpg?width=320' },
+    { p: [28.6129, 77.2295],  n: 'India Gate',             d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Kartavya Path & war memorial', spot: 'gateway', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/India_Gate_in_New_Delhi_03-2016.jpg?width=320' },
+    { p: [28.6562, 77.2410],  n: 'Lal Qila (Red Fort)',    d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Historic Mughal fortress', spot: 'fort', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Red_Fort_in_Delhi_03-2016_img3.jpg?width=320' },
+    { p: BASE,                n: 'Greater Noida',          d: 'Feb 8, 2026',   t: 'Base · NCR',           tn: 0, mode: 'car' },
+
+    // Eastern UP (March) — Train via Anand Vihar outbound, Bus via Yamuna Expressway return
+    { p: EASTERN_UP,          n: 'Eastern UP',             d: 'Mar 5, 2026',   t: 'Eastern UP',           tn: 3, mode: 'train', via: [ANAND_VIHAR, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: true },
+    { p: BASE,                n: 'Greater Noida',          d: 'Mar 14, 2026',  t: 'Base · NCR',           tn: 0, mode: 'bus',   via: [GORAKHPUR, LUCKNOW, YAMUNA_EXPWY] },
+
+    // Uttarakhand Circuit (Bus to Dehradun, Motorcycle & Trek Loop)
+    { p: [30.3165, 78.0322],  n: 'Dehradun',               d: 'Mar 27, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'bus',   desc: 'Gateway to the Garhwal hills' },
+    { p: [30.0869, 78.2676],  n: 'Rishikesh',              d: 'Mar 27, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Yoga capital on the Ganga', spot: 'river', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rishikesh,_Lakshman_Jhula.jpg?width=320' },
+    { p: [30.4280, 78.2050],  n: 'Maa Surkanda Devi',      d: 'Mar 28, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, desc: 'Hilltop Shakti Peeth · 2,756 m' },
+    { p: [30.4258, 78.2414],  n: 'Dhanaulti',              d: 'Mar 28, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, desc: 'Deodar forest ridge' },
+    { p: [30.3444, 78.3917],  n: 'Chamba',                 d: 'Mar 28, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true },
+    { p: [30.3781, 78.4280],  n: 'New Tehri',              d: 'Mar 28, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, desc: 'Overlooking Tehri Dam reservoir' },
+    { p: [30.2250, 78.9793],  n: 'Srinagar Garhwal',       d: 'Mar 29, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true },
+    { p: [30.2850, 78.9820],  n: 'Rudraprayag',            d: 'Mar 29, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, desc: 'Alaknanda & Mandakini sangam' },
+    { p: [30.4300, 79.1150],  n: 'Ukhimath',               d: 'Mar 29, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true },
+    { p: [30.4850, 79.1500],  n: 'Chopta',                 d: 'Mar 30, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  slowAt: true, elev: '2,900 m', desc: 'Snow-dusted alpine meadows' },
+    { p: [30.48944, 79.21528], n: 'Tungnath Temple',       d: 'Mar 30, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'trek',  slowAt: true, elev: '3,680 m', desc: "World's highest Shiva temple", spot: 'snowpeak', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chandrashila_tungnath.jpg?width=320' },
+    { p: [30.48806, 79.22139], n: 'Chandrashila Summit',   d: 'Mar 30, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'trek',  special: true, pauseAt: true, elev: '4,000+ m', desc: 'Snow-capped 360° Himalayan summit', spot: 'summit', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chandra_Shila.JPG?width=320' },
+    { p: [30.1455, 78.5985],  n: 'Devprayag',              d: 'Mar 30, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, desc: 'Where the sacred Ganga begins' },
+    { p: [30.4280, 78.2050],  n: 'Maa Surkanda Devi',      d: 'Mar 31, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true },
+    { p: [30.4598, 78.0664],  n: 'Mussoorie',              d: 'Mar 31, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Queen of the Hills · 2,000 m', spot: 'hills' },
+    { p: [30.4867, 78.0366],  n: 'Kempty Falls',           d: 'Mar 31, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Cascading mountain waterfall', spot: 'waterfall', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kempty_Falls_Mussoorie.jpg?width=320' },
+    { p: [30.3872, 78.1316],  n: 'Sahastradhara',          d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Sulphur springs & waterfalls' },
+    { p: [30.3765, 78.0609],  n: "Robber's Cave",          d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Guchhupani river canyon cave' },
+    { p: [30.2512, 77.9977],  n: 'Buddha Temple',          d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Mindrolling Monastery · Dehradun', spot: 'temple' },
+    { p: [30.3165, 78.0322],  n: 'Dehradun',               d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, zoomOutTo: { c: [29.35, 77.80], z: 7 } },
+    { p: BASE,                n: 'Greater Noida',          d: 'Apr 2, 2026',   t: 'Base · NCR',           tn: 0, mode: 'bus' },
+
+    // Delhi Heritage Tour (April — Full 5-Stop Exploration)
+    { p: [28.6127, 77.2773],  n: 'Akshardham Temple',      d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'Grand architectural monument', spot: 'temple', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Akshardham_Delhi.jpg?width=320' },
+    { p: [28.5933, 77.2507],  n: "Humayun's Tomb",         d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'UNESCO Mughal garden tomb', spot: 'monument', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tomb_of_Humayun,_Delhi.jpg?width=320' },
+    { p: [28.5931, 77.2197],  n: 'Lodhi Garden',           d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: '15th-century tombs & lush gardens', spot: 'hills', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lodhi_Garden.jpg?width=320' },
+    { p: [28.6264, 77.2091],  n: 'Bangla Sahib',           d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'Golden dome & peaceful Sarovar', spot: 'temple' },
+    { p: [28.6315, 77.2167],  n: 'Connaught Place',        d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'Evening stroll in central New Delhi' },
+    { p: BASE,                n: 'Greater Noida',          d: 'Apr 30, 2026',  t: 'Base · NCR',           tn: 0, mode: 'car' },
+
+    // Eastern UP → Mumbai
+    { p: EASTERN_UP,          n: 'Eastern UP',             d: 'May 25, 2026',  t: 'Eastern UP → Mumbai',  tn: 6, mode: 'train', via: [ANAND_VIHAR, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: true },
+    { p: [19.031156, 72.859410], n: 'Mumbai',              d: 'Jun 7, 2026',   t: 'Mumbai',               tn: 6, mode: 'train', via: [[25.3176, 82.9739], [21.1458, 79.0882]], desc: 'Arrived in the City of Dreams' },
+    { p: [18.9827, 72.8089],  n: 'Haji Ali Dargah',        d: 'Jun 8, 2026',   t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Iconic sea-surrounded landmark', spot: 'monument', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Haji_Ali_Dargah_by_Roshan_Jain.jpg?width=320' },
+    { p: [18.9774, 72.8065],  n: 'Mahalakshmi Temple',     d: 'Jun 8, 2026',   t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Sacred coastal shrine' },
+    { p: [18.9583, 72.8080],  n: 'Babulnath Temple',       d: 'Jun 9, 2026',   t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Ancient hillside Shiva temple' },
+    { p: [18.9567, 72.8049],  n: 'Hanging Gardens',        d: 'Jun 9, 2026',   t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Sunset views over the Arabian Sea' },
+    { p: [18.9440, 72.8230],  n: 'Marine Drive',           d: 'Jun 10, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: "The Queen's Necklace", spot: 'coast', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Marine_Drive_Queens_Necklace_Mumbai.jpg?width=320' },
+    { p: [18.9220, 72.8347],  n: 'Gateway of India',       d: 'Jun 12, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Iconic arch on the harbour front', spot: 'gateway', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mumbai_03-2016_30_Gateway_of_India.jpg?width=320' },
+    { p: [18.9399, 72.8354],  n: 'Shivaji Terminus (CST)', d: 'Jun 13, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'UNESCO Victorian Gothic station' },
+    { p: [19.0368, 72.8172],  n: 'Bandra–Worli Sea Link',  d: 'Jun 15, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Cable-stayed bridge over Mahim Bay', spot: 'bridge', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mumbai_Bandra-Worli_Sea_Link.jpg?width=320' },
+    { p: [19.0540, 72.8402],  n: 'Bandra Terminus',        d: 'Jun 17, 2026',  t: 'Mumbai → Delhi NCR',   tn: 6, mode: 'car',   noLabel: true, desc: 'Departing Mumbai by train to Delhi', zoomOutTo: { c: [23.85, 75.50], z: 5 } },
+    { p: BASE,                n: 'Greater Noida',          d: 'Jun 18, 2026',  t: 'Base · NCR',           tn: 0, mode: 'train', via: [[22.3072, 73.1812], [26.9124, 75.7873]] },
+
+    // Lucknow
+    { p: LUCKNOW,             n: 'Lucknow',                d: 'Aug 1, 2026',   t: 'Lucknow',              tn: 7, mode: 'bus',   desc: 'City of Nawabs · Bara Imambara', spot: 'monument', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bara_Imambara_Lucknow.jpg?width=320' },
+    { p: BASE,                n: 'Greater Noida',          d: 'Aug 3, 2026',   t: 'Base · NCR',           tn: 0, mode: 'bus' },
+
+    // Recent Journey (November) — Bus via Yamuna Expressway outbound & return (location shown on map, no private place names)
+    { p: EASTERN_UP,          n: 'Eastern UP',             d: 'Nov 5, 2026',   t: 'NCR → Eastern UP',     tn: 8, mode: 'bus',   via: [YAMUNA_EXPWY, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: true },
+    { p: BASE,                n: 'Greater Noida',          d: 'Nov 17, 2026',  t: 'Eastern UP → NCR',     tn: 0, mode: 'bus',   via: [GORAKHPUR, LUCKNOW, YAMUNA_EXPWY] },
+
+    // Recent NCR Commute Loop (Timeline_2 · Beta 2, Greater Noida ↔ Sector 122, Noida)
+    { p: [28.4722, 77.4890],  n: 'Greater Noida',          d: 'Nov 24, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  noLabel: true, speedMult: 1.5, desc: 'Beta 2 · Pari Chowk & around Greater Noida' },
+    { p: [28.5957, 77.3989],  n: 'Sector 122, Noida',      d: 'Dec 1, 2026',   t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  via: [[28.5335, 77.4415]], speedMult: 1.5, desc: 'Daily ride via Greater Noida West' },
+    { p: [28.6224, 77.3782],  n: 'Noida Sector 62',        d: 'Dec 4, 2026',   t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  noLabel: true, speedMult: 1.6, desc: 'Around Noida & Sector 122' },
+    { p: [28.4465, 77.5024],  n: 'Greater Noida',          d: 'Dec 10, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  via: [[28.5335, 77.4415]], noLabel: true, speedMult: 1.6, desc: 'Back to Greater Noida' },
+    { p: BASE,                n: 'Beta 2, Greater Noida',  d: 'Dec 14, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  speedMult: 1.6, desc: 'Home base · Beta 2' },
+    { p: [28.5990, 77.4178],  n: 'Sector 122, Noida',      d: 'Dec 19, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  via: [[28.5534, 77.4867]], noLabel: true, speedMult: 1.7, desc: 'Around and around · Greater Noida ↔ Sec 122' },
+    { p: [28.4802, 77.4998],  n: 'Beta 2, Greater Noida',  d: 'Dec 26, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  via: [[28.5335, 77.4415]], noLabel: true, speedMult: 1.7, desc: 'Evening rides across Greater Noida' },
+    { p: [28.5957, 77.3989],  n: 'Sector 122, Noida',      d: 'Dec 30, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  via: [[28.5534, 77.4867]], noLabel: true, speedMult: 1.7, desc: 'Closing out 2026 in Noida' },
+    { p: BASE,                n: 'Beta 2, Greater Noida',  d: 'Dec 31, 2026',  t: 'Base · NCR',           tn: 0, mode: 'moto',  via: [[28.5335, 77.4415]], speedMult: 1.5 }
+  ];
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 3. OSRM ROUTING WITH CHAIKIN SMOOTHING, DISTANCE RESAMPLING & CACHING
+  // ═══════════════════════════════════════════════════════════════════════════════
+  const CACHE_KEY = 'sibbu_travel_2026_routes_v10';
+
+  function haversineKm(a, b) {
+    const R = 6371;
+    const dLat = (b[0] - a[0]) * Math.PI / 180;
+    const dLng = (b[1] - a[1]) * Math.PI / 180;
+    const la = a[0] * Math.PI / 180;
+    const lb = b[0] * Math.PI / 180;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(la) * Math.cos(lb) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  // Resamples a polyline into evenly spaced points by real geographic distance
+  // and applies a smooth pacing curve so short city hops and long rail legs both feel fluid
+  function chaikinSmooth(pts) {
+    if (!pts || pts.length < 3) return pts || [];
+    const out = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i];
+      const p1 = pts[i + 1];
+      out.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
+      out.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
+
+  function resampleByDistance(pts) {
+    if (!pts || pts.length < 2) return pts || [];
+    pts = chaikinSmooth(pts);
+
+    const cumDist = [0];
+    for (let i = 1; i < pts.length; i++) {
+      cumDist.push(cumDist[i - 1] + haversineKm(pts[i - 1], pts[i]));
+    }
+    const totalKm = cumDist[cumDist.length - 1];
+    if (totalKm < 0.05) return [pts[0], pts[pts.length - 1]];
+
+    // Smooth non-linear pacing: ~45 steps for short city legs, ~260 steps for 1,400km rail legs
+    const targetSteps = Math.round(Math.max(42, Math.min(260, 26 * Math.pow(totalKm, 0.43))));
+    const out = [pts[0]];
+    let segIdx = 0;
+
+    for (let s = 1; s < targetSteps; s++) {
+      const targetD = (s / targetSteps) * totalKm;
+      while (segIdx < cumDist.length - 2 && cumDist[segIdx + 1] < targetD) {
+        segIdx++;
+      }
+      const d0 = cumDist[segIdx];
+      const d1 = cumDist[segIdx + 1];
+      const ratio = d1 > d0 ? (targetD - d0) / (d1 - d0) : 0;
+      const p0 = pts[segIdx];
+      const p1 = pts[segIdx + 1];
+      out.push([
+        p0[0] + (p1[0] - p0[0]) * ratio,
+        p0[1] + (p1[1] - p0[1]) * ratio
+      ]);
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
+
+  function buildArc(a, b, viaArr, n = 36) {
+    if (viaArr && viaArr.length) {
+      const pts = [];
+      const all = [a, ...viaArr, b];
+      for (let s = 0; s < all.length - 1; s++) {
+        const seg = buildArc(all[s], all[s + 1], null, Math.ceil(n / (all.length - 1)));
+        pts.push(...(s === 0 ? seg : seg.slice(1)));
+      }
+      return pts;
+    }
+    const pts = [];
+    const pl = -(b[1] - a[1]) * 0.1;
+    const pn =  (b[0] - a[0]) * 0.1;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const s = 4 * t * (1 - t);
+      pts.push([a[0] + (b[0] - a[0]) * t + pl * s, a[1] + (b[1] - a[1]) * t + pn * s]);
+    }
+    return pts;
+  }
+
+  async function fetchRoute(from, to, viaArr) {
+    let wps = `${from[1]},${from[0]}`;
+    if (viaArr) viaArr.forEach(v => { wps += `;${v[1]},${v[0]}`; });
+    wps += `;${to[1]},${to[0]}`;
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 9000);
+      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${wps}?overview=full&geometries=geojson`, { signal: ctrl.signal });
+      clearTimeout(t);
+      const data = await res.json();
+      if (data.code === 'Ok' && data.routes && data.routes.length) {
+        return data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+      }
+    } catch (_) {}
+    return buildArc(from, to, viaArr);
+  }
+
+  async function loadAllRoutes() {
+    const total = WP.length - 1;
+    let cachedSegments = null;
+
+    try {
+      const rawCache = localStorage.getItem(CACHE_KEY);
+      if (rawCache) {
+        const parsed = JSON.parse(rawCache);
+        if (Array.isArray(parsed) && parsed.length === total) {
+          cachedSegments = parsed;
+        }
+      }
+    } catch (_) {}
+
+    const segmentsToSave = [];
+
+    for (let i = 0; i < total; i++) {
+      const pct = Math.round(((i + 1) / total) * 100);
+      document.getElementById('loader-fill').style.width = pct + '%';
+      document.getElementById('loader-text').textContent = cachedSegments
+        ? `Loading cached routes... (${i + 1} / ${total})`
+        : `Mapping real road geometry... (${i + 1} / ${total})`;
+
+      const src  = WP[i];
+      const dest = WP[i + 1];
+      // Assign every leg to its active tripId (including return leg back to Home)
+      const legTripId = dest.tn !== 0 ? dest.tn : src.tn;
+
+      let pts;
+      if (cachedSegments) {
+        pts = cachedSegments[i];
+      } else {
+        const raw = await fetchRoute(src.p, dest.p, dest.via);
+        pts = resampleByDistance(raw);
+        segmentsToSave.push(pts);
+        if (i % 4 === 3) await new Promise(r => setTimeout(r, 180));
+      }
+
+      if (legTripId !== 0 && tripStartFrame[legTripId] === undefined) {
+        tripStartFrame[legTripId] = path.length;
+      }
+
+      for (let j = 0; j < pts.length - 1; j++) {
+        path.push({
+          lat: pts[j][0],
+          lng: pts[j][1],
+          fromIdx: i,
+          toIdx: i + 1,
+          tripId: legTripId,
+          mode: dest.mode,
+          speedMult: dest.speedMult || 1,
+          isReturn: dest.tn === 0
+        });
+      }
+    }
+
+    // Final endpoint frame
+    const lastIdx = WP.length - 1;
+    path.push({
+      lat: WP[lastIdx].p[0],
+      lng: WP[lastIdx].p[1],
+      fromIdx: lastIdx,
+      toIdx: lastIdx,
+      tripId: 0,
+      mode: WP[lastIdx].mode,
+      speedMult: 1,
+      isReturn: true
+    });
+
+    if (!cachedSegments && segmentsToSave.length === total) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(segmentsToSave));
+      } catch (_) {}
+    }
+
+    document.getElementById('loader-fill').style.width = '100%';
+    document.getElementById('loader-text').textContent = 'Ready for takeoff!';
+    setTimeout(showUI, 420);
+  }
+
+  function showUI() {
+    const loader = document.getElementById('loader');
+    loader.style.opacity = '0';
+    setTimeout(() => { loader.style.display = 'none'; }, 600);
+    ['info', 'stats', 'year-wm', 'legend', 'controls', 'prog-track', 'trip-strip', 'month-ribbon'].forEach(id => {
+      document.getElementById(id).style.display = '';
+    });
+    buildTripStrip();
+    setInfoPanel(WP[0], false);
+    updateMonthRibbon(WP[0].d, '#ffb300');
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 4. ROUTE STATE, CANVAS POLYLINE ENGINE & TRIP SPOTLIGHTING
+  // ═══════════════════════════════════════════════════════════════════════════════
+  const path = [];
+  const tripStartFrame = {};
+  const tripLayers = {};
+  let currentSpotlightTrip = 0;
+  let activeSegObj = null;
+  let activeSegKey = '';
+
+  function ensureTripGroup(tripId) {
+    if (!tripLayers[tripId]) {
+      tripLayers[tripId] = { segments: [], dots: [] };
+    }
+    return tripLayers[tripId];
+  }
+
+  function getModeStyle(mode) {
+    if (mode === 'bus')   return { dash: '8, 5',  w: 2.6 };
+    if (mode === 'train') return { dash: '14, 6', w: 3.4 };
+    if (mode === 'trek')  return { dash: '3, 5',  w: 2.2 };
+    return { dash: null, w: 3.0 };
+  }
+
+  function createTripSegment(tripId, mode) {
+    const color = TC[tripId] || '#ffb300';
+    const { dash, w } = getModeStyle(mode);
+
+    const outer = L.polyline([], {
+      renderer: routeCanvas,
+      color,
+      weight: w + 8,
+      opacity: 0.18,
+      lineCap: 'round',
+      lineJoin: 'round',
+      interactive: false
+    }).addTo(map);
+
+    const mid = L.polyline([], {
+      renderer: routeCanvas,
+      color,
+      weight: w + 3,
+      opacity: 0.45,
+      dashArray: dash,
+      lineCap: 'round',
+      lineJoin: 'round',
+      interactive: false
+    }).addTo(map);
+
+    const core = L.polyline([], {
+      renderer: routeCanvas,
+      color: '#ffffff',
+      weight: Math.max(1.4, w - 0.8),
+      opacity: 0.9,
+      dashArray: dash,
+      lineCap: 'round',
+      lineJoin: 'round',
+      interactive: false
+    }).addTo(map);
+
+    const segObj = { outer, mid, core, committedPts: [], tripId, mode };
+    ensureTripGroup(tripId).segments.push(segObj);
+    return segObj;
+  }
+
+  // Dedicated 2-point O(1) live tip polylines prevent re-projecting the full path on every animation frame
+  const tipOuter = L.polyline([], { renderer: routeCanvas, color: '#ffb300', weight: 11, opacity: 0.22, lineCap: 'round', interactive: false }).addTo(map);
+  const tipMid   = L.polyline([], { renderer: routeCanvas, color: '#ffb300', weight: 6,  opacity: 0.55, lineCap: 'round', interactive: false }).addTo(map);
+  const tipCore  = L.polyline([], { renderer: routeCanvas, color: '#ffffff', weight: 2.2, opacity: 0.92, lineCap: 'round', interactive: false }).addTo(map);
+  let tipStyleKey = '';
+
+  function appendVertexToSegment(segObj, latLng) {
+    if (!segObj) return;
+    segObj.committedPts.push(latLng);
+    segObj.outer.addLatLng(latLng);
+    segObj.mid.addLatLng(latLng);
+    segObj.core.addLatLng(latLng);
+  }
+
+  function updateLiveTip(segObj, headLatLng) {
+    if (!segObj || !headLatLng || !segObj.committedPts.length) {
+      if (tipOuter.getLatLngs().length) {
+        tipOuter.setLatLngs([]);
+        tipMid.setLatLngs([]);
+        tipCore.setLatLngs([]);
+      }
+      return;
+    }
+    const key = `${segObj.tripId}_${segObj.mode}`;
+    if (key !== tipStyleKey) {
+      const color = TC[segObj.tripId] || '#ffb300';
+      const { dash, w } = getModeStyle(segObj.mode);
+      tipOuter.setStyle({ color, weight: w + 8, opacity: 0.22 });
+      tipMid.setStyle({ color, weight: w + 3, opacity: 0.55, dashArray: dash });
+      tipCore.setStyle({ color: '#ffffff', weight: Math.max(1.4, w - 0.8), opacity: 0.92, dashArray: dash });
+      tipStyleKey = key;
+    }
+    const anchor = segObj.committedPts[segObj.committedPts.length - 1];
+    const pair = [anchor, headLatLng];
+    tipOuter.setLatLngs(pair);
+    tipMid.setLatLngs(pair);
+    tipCore.setLatLngs(pair);
+  }
+
+  function spotlightTrip(activeTripId) {
+    currentSpotlightTrip = activeTripId;
+    updateTripStripActive(activeTripId);
+
+    Object.entries(tripLayers).forEach(([idStr, grp]) => {
+      const isAct = Number(idStr) === activeTripId;
+      grp.segments.forEach(s => {
+        s.outer.setStyle({ opacity: isAct ? 0.22 : 0.04 });
+        s.mid.setStyle({ opacity: isAct ? 0.55 : 0.14 });
+        s.core.setStyle({ opacity: isAct ? 0.92 : 0.22 });
+      });
+      grp.dots.forEach(d => {
+        d.setStyle({
+          opacity: isAct ? 0.95 : 0.28,
+          fillOpacity: isAct ? 1 : 0.28
+        });
+      });
+    });
+  }
+
+  function illuminateAllTripsFinale() {
+    updateTripStripActive(0);
+    Object.values(tripLayers).forEach(grp => {
+      grp.segments.forEach(s => {
+        s.outer.setStyle({ opacity: 0.20 });
+        s.mid.setStyle({ opacity: 0.65 });
+        s.core.setStyle({ opacity: 0.92 });
+      });
+      grp.dots.forEach(d => {
+        d.setStyle({ opacity: 0.95, fillOpacity: 1 });
+      });
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 5. CAMERA CONTROLLER & UPRIGHT TRANSPORT BADGE
+  // ═══════════════════════════════════════════════════════════════════════════════
+  let isCameraFlying = false;
+  let lastAutoPanTime = 0;
+  let flyEndTimer = null;
+
+  function flyToBlur(center, zoom, duration = 1.8) {
+    isCameraFlying = true;
+    if (flyEndTimer) clearTimeout(flyEndTimer);
+    map.flyTo(center, zoom, {
+      duration,
+      easeLinearity: 0.25
+    });
+    flyEndTimer = setTimeout(() => {
+      isCameraFlying = false;
+      flyEndTimer = null;
+    }, Math.round(duration * 1000) + 180);
+  }
+
+  map.on('moveend', () => {
+    isCameraFlying = false;
+  });
+
+  function buildMoverIcon(mode, color) {
+    const emoji = MODE_EMOJI[mode] || '🚗';
+    return L.divIcon({
+      className: '',
+      html: `
+        <div class="mover-container" style="--mc:${color}">
+          <div class="mover-ring"><div class="mover-arrow"></div></div>
+          <div class="mover-badge">${emoji}</div>
+        </div>
+      `,
+      iconSize: [44, 44],
+      iconAnchor: [22, 22]
+    });
+  }
+
+  const movingDot = L.marker(BASE, {
+    icon: buildMoverIcon('car', '#ffb300'),
+    pane: 'placeNames',
+    zIndexOffset: 2000
+  }).addTo(map);
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 6. CLEAN LANDMARK SPOTLIGHT CARDS (REAL PHOTOS + SVG FALLBACK) & MARKERS
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // Zero-allocation pooled comet trail on Canvas (eliminates DOM churn & GC stutters)
+  const SPARK_POOL_SIZE = 4;
+  const sparkPool = Array.from({ length: SPARK_POOL_SIZE }, () =>
+    L.circleMarker([0, 0], {
+      renderer: routeCanvas,
+      radius: 3.2,
+      fillColor: '#ffb300',
+      fillOpacity: 0,
+      color: 'transparent',
+      weight: 0,
+      interactive: false
+    }).addTo(map)
+  );
+  let sparkCursor = 0;
+  let cometTick = 0;
+
+  function updateSparkPool(lat, lng, color) {
+    cometTick++;
+    if (cometTick % 5 !== 0) return;
+    const m = sparkPool[sparkCursor];
+    m.setLatLng([lat, lng]);
+    m.setStyle({ fillColor: color, fillOpacity: 0.45 });
+    for (let i = 1; i < SPARK_POOL_SIZE; i++) {
+      const idx = (sparkCursor - i + SPARK_POOL_SIZE) % SPARK_POOL_SIZE;
+      sparkPool[idx].setStyle({ fillOpacity: Math.max(0, 0.36 - i * 0.11) });
+    }
+    sparkCursor = (sparkCursor + 1) % SPARK_POOL_SIZE;
+  }
+
+  function clearSparkPool() {
+    sparkPool.forEach(m => m.setStyle({ fillOpacity: 0 }));
+  }
+
+  // Fallback SVG Icons if a landmark photo is unavailable or offline
+  const SPOT_SVGS = {
+    summit:   { bg: 'linear-gradient(135deg,#0c4a6e,#1e3a8a)', svg: '<svg width="38" height="38" viewBox="0 0 38 38" fill="none"><path d="M3 31L14 11L21 22L26 15L35 31H3Z" fill="#38bdf8" fill-opacity="0.35" stroke="#e0f2fe" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 11L10.5 17.5L14 16L17.2 18L14 11Z" fill="#fff"/><path d="M26 15L23.5 19.5L26 18.5L28.5 20L26 15Z" fill="#fff"/><circle cx="29" cy="8" r="3" fill="#fde047"/></svg>' },
+    snowpeak: { bg: 'linear-gradient(135deg,#1e3a8a,#312e81)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M4 29L18 7L32 29H4Z" fill="#bae6fd" fill-opacity="0.28" stroke="#f0f9ff" stroke-width="1.8" stroke-linejoin="round"/><path d="M18 7L13 15.5L18 13.5L23 15.5L18 7Z" fill="#fff"/><circle cx="9" cy="10" r="1.5" fill="#fff"/><circle cx="27" cy="12" r="1.5" fill="#fff"/></svg>' },
+    temple:   { bg: 'linear-gradient(135deg,#78350f,#451a03)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M18 5L24 16H12L18 5Z" fill="#fbbf24" fill-opacity="0.45" stroke="#fde68a" stroke-width="1.6"/><rect x="10" y="16" width="16" height="13" rx="1.5" stroke="#fde68a" stroke-width="1.6"/><path d="M15 29V22H21V29" stroke="#fbbf24" stroke-width="1.6"/></svg>' },
+    monument: { bg: 'linear-gradient(135deg,#064e3b,#065f46)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M15 30L16.5 7H19.5L21 30H15Z" fill="#34d399" fill-opacity="0.35" stroke="#a7f3d0" stroke-width="1.6"/><path d="M14 14H22M13.5 21H22.5M10 30H26" stroke="#a7f3d0" stroke-width="1.6" stroke-linecap="round"/></svg>' },
+    fort:     { bg: 'linear-gradient(135deg,#7f1d1d,#450a0a)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M6 29V15H11V19H15V13H21V19H25V15H30V29H6Z" fill="#f87171" fill-opacity="0.35" stroke="#fecaca" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 29V23C15 21.3 16.3 20 18 20C19.7 20 21 21.3 21 23V29" stroke="#fca5a5" stroke-width="1.6"/></svg>' },
+    river:    { bg: 'linear-gradient(135deg,#0f766e,#115e59)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M5 17C9 14 13 20 18 17C23 14 27 20 31 17" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/><path d="M5 23C9 20 13 26 18 23C23 20 27 26 31 23" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="10" r="3" fill="#fde047"/></svg>' },
+    hills:    { bg: 'linear-gradient(135deg,#14532d,#064e3b)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M4 28C9 18 14 15 19 22C23 15 27 16 32 28H4Z" fill="#4ade80" fill-opacity="0.35" stroke="#bbf7d0" stroke-width="1.6"/><circle cx="26" cy="10" r="3" fill="#fef08a"/></svg>' },
+    waterfall:{ bg: 'linear-gradient(135deg,#0369a1,#0c4a6e)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M13 8V26M18 8V27M23 8V25" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/><path d="M8 28C12 26 24 26 28 28" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/></svg>' },
+    coast:    { bg: 'linear-gradient(135deg,#9a3412,#7c2d12)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M6 24C12 20 24 20 30 24" stroke="#fdba74" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="16" r="5" fill="#fb923c" fill-opacity="0.55" stroke="#fed7aa" stroke-width="1.6"/></svg>' },
+    gateway:  { bg: 'linear-gradient(135deg,#92400e,#78350f)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M7 29V13H29V29H23V20C23 17.2 20.8 15 18 15C15.2 15 13 17.2 13 20V29H7Z" fill="#fbbf24" fill-opacity="0.35" stroke="#fde68a" stroke-width="1.6"/><path d="M5 13H31" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/></svg>' },
+    bridge:   { bg: 'linear-gradient(135deg,#1e3a8a,#172554)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M5 24H31M18 9V24M18 11L9 24M18 11L27 24M18 15L13 24M18 15L23 24" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round"/></svg>' }
+  };
+
+  let spotTimer = null;
+  function showSpotCard(w) {
+    if (!w.spot && !w.img) return;
+    const card = document.getElementById('spot-card');
+    const cfg = SPOT_SVGS[w.spot] || SPOT_SVGS.monument;
+    const accent = TC[w.tn] || '#ffb300';
+
+    card.style.setProperty('--spot-c', accent);
+    card.style.setProperty('--spot-glow', accent + '44');
+    const art = document.getElementById('spot-art');
+    art.style.setProperty('--spot-bg', cfg.bg);
+
+    if (w.img) {
+      art.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = w.img;
+      img.alt = w.n;
+      img.loading = 'eager';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = () => { art.innerHTML = cfg.svg; };
+      art.appendChild(img);
+    } else {
+      art.innerHTML = cfg.svg;
+    }
+
+    document.getElementById('spot-kicker').textContent = w.elev ? `ALTITUDE · ${w.elev}` : (w.t || 'HIGHLIGHT');
+    document.getElementById('spot-title').textContent = w.n;
+    document.getElementById('spot-sub').textContent = w.desc || w.d;
+
+    card.classList.add('spot-show');
+    if (spotTimer) clearTimeout(spotTimer);
+    spotTimer = setTimeout(() => {
+      card.classList.remove('spot-show');
+      spotTimer = null;
+    }, w.special ? 4600 : 3000);
+  }
+
+  let highlightMarker = null;
+  let destMarker = null;
+  const labelMarkers = [];
+
+  function updateHighlight(w) {
+    if (highlightMarker) { map.removeLayer(highlightMarker); highlightMarker = null; }
+    if (w.tn === 0) return;
+
+    const isSpecial = !!w.special;
+    const html   = isSpecial
+      ? `<div class="summit-highlight" style="--hc:${TC[w.tn]}"></div>`
+      : `<div class="place-highlight" style="--hc:${TC[w.tn]}"></div>`;
+    const size   = isSpecial ? [58, 58] : [36, 36];
+    const anchor = isSpecial ? [29, 29] : [18, 18];
+
+    const hm = L.marker(w.p, {
+      icon: L.divIcon({ className: '', html, iconSize: size, iconAnchor: anchor }),
+      pane: 'placeNames',
+      zIndexOffset: 1300
+    }).addTo(map);
+    highlightMarker = hm;
+
+    setTimeout(() => {
+      if (highlightMarker === hm) { map.removeLayer(hm); highlightMarker = null; }
+    }, isSpecial ? 4200 : 2500);
+  }
+
+  function updateDestPreview(nextWp) {
+    if (destMarker) { try { map.removeLayer(destMarker); } catch (_) {} destMarker = null; }
+    if (!nextWp || nextWp.tn === 0) return;
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="dest-target" style="border-color:${TC[nextWp.tn]}aa"></div>`,
+      iconSize: [20, 20],
+      iconAnchor: [10, 10]
+    });
+    destMarker = L.marker(nextWp.p, { icon, pane: 'placeNames', zIndexOffset: 900 }).addTo(map);
+  }
+
+  function flashArrive(pos, color) {
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="arrive-flash" style="--fc:${color}"></div>`,
+      iconSize: [20, 20],
+      iconAnchor: [10, 10]
+    });
+    const m = L.marker(pos, { icon, pane: 'placeNames', zIndexOffset: 1200 }).addTo(map);
+    setTimeout(() => { try { map.removeLayer(m); } catch (_) {} }, 950);
+  }
+
+  function calcBearing(a, b) {
+    const dL = (b[1] - a[1]) * Math.PI / 180;
+    const la = a[0] * Math.PI / 180;
+    const lb = b[0] * Math.PI / 180;
+    const y = Math.sin(dL) * Math.cos(lb);
+    const x = Math.cos(la) * Math.sin(lb) - Math.sin(la) * Math.cos(lb) * Math.cos(dL);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+
+  function lerpAngle(current, target, factor) {
+    let diff = ((target - current + 540) % 360) - 180;
+    return (current + diff * factor + 360) % 360;
+  }
+
+  function updateMonthRibbon(dateStr, accentColor) {
+    const m = new Date(dateStr).getMonth() + 1;
+    if (!m || isNaN(m)) return;
+    document.querySelectorAll('#month-ribbon .m-item').forEach(el => {
+      const em = Number(el.dataset.m);
+      el.classList.toggle('m-active', em === m);
+      el.classList.toggle('m-past', em < m);
+      if (em === m) el.style.setProperty('--m-accent', accentColor || '#ffb300');
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 7. HUD, INFO PANEL & TRIP-JUMP STRIP
+  // ═══════════════════════════════════════════════════════════════════════════════
+  const SEASON_MAP = [
+    null,
+    ['❄️', 'Winter'], ['❄️', 'Winter'], ['🌸', 'Spring'], ['🌸', 'Spring'], ['☀️', 'Summer'],
+    ['🌧️', 'Monsoon'], ['🌧️', 'Monsoon'], ['🌧️', 'Monsoon'], ['🌧️', 'Monsoon'],
+    ['🍂', 'Autumn'], ['🍂', 'Autumn'], ['❄️', 'Winter']
+  ];
+
+  function getSeason(dateStr) {
+    const m = new Date(dateStr).getMonth() + 1;
+    return SEASON_MAP[m] || ['🌍', '2026'];
+  }
+
+  function setInfoPanel(w, fade) {
+    const el = document.getElementById('info');
+    const apply = () => {
+      const accent = w.tn === 0 ? '#94a3b8' : TC[w.tn];
+      el.style.setProperty('--hud-accent', accent);
+      document.getElementById('mode-label').textContent = w.tn === 0 ? '📍 NCR' : (MODE_TEXT[w.mode] || '');
+      document.getElementById('trip-tag').textContent   = w.t;
+      document.getElementById('trip-tag').style.color   = accent;
+      document.getElementById('loc-name').textContent   = w.n;
+
+      const descEl = document.getElementById('loc-desc');
+      if (w.desc) { descEl.textContent = w.desc; descEl.style.display = 'block'; }
+      else        { descEl.textContent = ''; descEl.style.display = 'none'; }
+
+      document.getElementById('loc-date').textContent = w.d;
+
+      const sb = document.getElementById('season-badge');
+      const [icon, label] = getSeason(w.d);
+      sb.textContent = `${icon} ${label}`;
+      sb.style.display = w.tn === 0 ? 'none' : 'inline-flex';
+
+      const eb = document.getElementById('elev-badge');
+      if (w.elev) { document.getElementById('elev-val').textContent = w.elev; eb.style.display = 'block'; }
+      else        { eb.style.display = 'none'; }
+
+      el.style.opacity = '1';
+    };
+
+    if (fade) {
+      el.style.opacity = '0.15';
+      setTimeout(apply, 160);
+    } else {
+      apply();
+    }
+  }
+
+  function buildTripStrip() {
+    const strip = document.getElementById('trip-strip');
+    strip.innerHTML = '';
+    Object.entries(TRIP_META).forEach(([idStr, meta]) => {
+      const id = Number(idStr);
+      const btn = document.createElement('button');
+      btn.className = 'trip-pill';
+      btn.dataset.trip = id;
+      btn.style.setProperty('--pill-c', TC[id]);
+      btn.style.setProperty('--pill-glow', TC[id] + '66');
+      btn.innerHTML = `<span class="trip-dot"></span>${meta.short}`;
+      btn.onclick = () => jumpToTrip(id);
+      strip.appendChild(btn);
+    });
+  }
+
+  function updateTripStripActive(tripId) {
+    document.querySelectorAll('.trip-pill').forEach(pill => {
+      pill.classList.toggle('active', Number(pill.dataset.trip) === tripId);
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 8. DELTA-TIME INTERPOLATED ANIMATION ENGINE (60–144FPS LOCKED SYNC)
+  // ═══════════════════════════════════════════════════════════════════════════════
+  let frame = 0;
+  let frameFloat = 0;
+  let lastTickTime = 0;
+  let smoothHeading = 0;
+  let introPlayed = false;
+  let playing = false;
+  let raf = null;
+  let speedIdx = 1; // Default 1× smooth cinematic pace
+  let autoPauseTimer = null;
+  let slowRestoreTimer = null;
+  let savedSpeedIdx = 1;
+  let followMode = true; // Smart Auto-Cam enabled by default
+  let cleanRecord = false;
+
+  // Base rate: 36 distance-normalized vertices per second at 1× speed
+  const BASE_PTS_PER_SEC = 36;
+  const SPEEDS       = [0.5, 1, 1.5, 2, 4, 8];
+  const SPEED_LABELS = ['0.5×', '1×', '1.5×', '2×', '4×', '8×'];
+
+  let tripsVisited = new Set();
+  let placesVisited = new Set(['Greater Noida']);
+  let lastArrivedIdx = 0;
+  let lastDepartedTrip = 0;
+  let lastIconKey = '';
+  let cachedMoverRing = null;
+
+  function commitVertex(f, silent = false) {
+    if (!path.length || f < 0 || f >= path.length) return;
+    const pt = path[f];
+    const { lat, lng, fromIdx, toIdx, tripId, mode } = pt;
+
+    // 1. Commit vertex to the active Canvas route segment in O(1)
+    if (tripId !== 0) {
+      const segKey = `${tripId}_${fromIdx}_${toIdx}_${mode}`;
+      if (segKey !== activeSegKey) {
+        activeSegObj = createTripSegment(tripId, mode);
+        activeSegKey = segKey;
+      }
+      appendVertexToSegment(activeSegObj, [lat, lng]);
+    }
+
+    // 2. Detect JOURNEY DEPARTURE immediately (triggers spotlight & camera smoothly)
+    if (tripId !== 0 && tripId !== lastDepartedTrip) {
+      lastDepartedTrip = tripId;
+      tripsVisited.add(tripId);
+      document.getElementById('s-trips').textContent = tripsVisited.size;
+      spotlightTrip(tripId);
+
+      if (!silent) {
+        const meta = TRIP_META[tripId];
+        if (meta) flyToBlur(meta.cam, meta.zoom, 1.85);
+      }
+    }
+
+    // 3. Detect WAYPOINT ARRIVAL
+    if (fromIdx !== lastArrivedIdx) {
+      const w = WP[fromIdx];
+      lastArrivedIdx = fromIdx;
+
+      placesVisited.add(w.n);
+      document.getElementById('s-places').textContent = placesVisited.size;
+
+      // Permanent waypoint dot grouped under its trip
+      if (w.tn !== 0) {
+        const grp = ensureTripGroup(w.tn);
+        const dot = L.circleMarker(w.p, {
+          renderer: routeCanvas,
+          radius: w.special ? 6 : 4,
+          color: TC[w.tn],
+          fillColor: w.special ? '#fff' : TC[w.tn],
+          fillOpacity: 1,
+          weight: 2,
+          opacity: 0.95
+        }).addTo(map);
+        grp.dots.push(dot);
+      }
+
+      if (!silent) {
+        setInfoPanel(w, true);
+        updateMonthRibbon(w.d, w.tn === 0 ? '#ffb300' : TC[w.tn]);
+        updateDestPreview(WP[fromIdx + 1] || null);
+        updateHighlight(w);
+        if (w.tn !== 0) flashArrive(w.p, TC[w.tn]);
+
+        // Scenic Landmark Spotlight Card (Real Photo)
+        if (w.spot || w.img) showSpotCard(w);
+
+        // South Mumbai close-up zoom
+        if (w.n === 'Haji Ali Dargah') {
+          flyToBlur([18.96, 72.82], 12, 1.8);
+        }
+
+        // Dramatic Chandrashila Summit pause + zoom onto the snow-capped peak
+        if (w.pauseAt && playing) {
+          if (autoPauseTimer) clearTimeout(autoPauseTimer);
+          playing = false;
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+
+          flyToBlur(w.p, 14, 1.8);
+
+          autoPauseTimer = setTimeout(() => {
+            autoPauseTimer = null;
+            flyToBlur([30.28, 78.62], 9, 1.6);
+            setTimeout(() => {
+              if (!playing) {
+                playing = true;
+                lastTickTime = performance.now();
+                document.getElementById('play-btn').innerHTML = '&#9646;&#9646; Pause';
+                raf = requestAnimationFrame(tick);
+              }
+            }, 1700);
+          }, 3800);
+        }
+
+        // Crisp Dehradun & Mussoorie sightseeing close-up
+        if (w.n === 'Mussoorie') {
+          flyToBlur([30.385, 78.065], 11, 1.7);
+        }
+
+        // Explicit zoom-out when departing regional hubs (e.g., Bandra Terminus -> Delhi, Dehradun -> NCR)
+        if (w.zoomOutTo) {
+          flyToBlur(w.zoomOutTo.c, w.zoomOutTo.z, 2.0);
+        }
+
+        // Smooth brief dwell pause at Eastern UP before departing on the next leg
+        if (w.dwellAt && playing) {
+          if (autoPauseTimer) clearTimeout(autoPauseTimer);
+          playing = false;
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          autoPauseTimer = setTimeout(() => {
+            autoPauseTimer = null;
+            if (!playing) {
+              playing = true;
+              lastTickTime = performance.now();
+              document.getElementById('play-btn').innerHTML = '&#9646;&#9646; Pause';
+              raf = requestAnimationFrame(tick);
+            }
+          }, 1900);
+        }
+
+        // Scenic slowdown at Chopta & Tungnath
+        if (w.slowAt && playing) {
+          if (slowRestoreTimer) clearTimeout(slowRestoreTimer);
+          savedSpeedIdx = speedIdx;
+          speedIdx = 0; // Drop smoothly to 0.5× Scenic
+          document.getElementById('speed-btn').textContent = '0.5× Scenic';
+          slowRestoreTimer = setTimeout(() => {
+            speedIdx = savedSpeedIdx;
+            document.getElementById('speed-btn').textContent = SPEED_LABELS[speedIdx] + ' Speed';
+            slowRestoreTimer = null;
+          }, 3200);
+        }
+
+        // Floating place label (compact & offset cleanly in 9:16 / mobile)
+        if (w.tn !== 0 && !w.noLabel) {
+          const isSp = !!w.special;
+          const isCompact = igStoryMode || window.innerWidth <= 900;
+          const fadeClass = isSp ? 'lbl-fade-long' : 'lbl-fade';
+          const html = isSp
+            ? `<div class="${fadeClass}" style="background:rgba(8,10,16,0.92);color:#fff;font-size:${isCompact ? '11px' : '13px'};font-weight:900;padding:${isCompact ? '5px 10px' : '7px 14px'};border-radius:8px;border-left:3.5px solid ${TC[w.tn]};white-space:nowrap;box-shadow:0 0 24px rgba(251,191,36,0.5),0 4px 12px rgba(0,0,0,0.8);">⛰️ ${w.n} · 4,000m+${isCompact ? '' : '<br><span style="font-size:10px;font-weight:500;opacity:0.75">Nanda Devi · Trishul · Chaukhamba</span>'}</div>`
+            : `<div class="${fadeClass}" style="background:rgba(8,10,16,0.82);color:#fff;font-size:${isCompact ? '9.5px' : '11px'};font-weight:700;padding:${isCompact ? '3px 7px' : '4px 10px'};border-radius:6px;border-left:3px solid ${TC[w.tn]};white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.7);">${w.n}</div>`;
+
+          const lm = L.marker(w.p, {
+            icon: L.divIcon({ className: '', html, iconSize: null, iconAnchor: isCompact ? [-14, 18] : (isSp ? [-16, 16] : [-12, 12]) }),
+            pane: 'placeNames',
+            zIndexOffset: 1500
+          }).addTo(map);
+          labelMarkers.push(lm);
+          setTimeout(() => { try { map.removeLayer(lm); } catch (_) {} }, isSp ? 5400 : 3400);
+        }
+      }
+    }
+  }
+
+  function renderInterpolatedHead(fFloat) {
+    if (!path.length) return;
+    const clamped = Math.max(0, Math.min(fFloat, path.length - 1));
+    const idx = Math.floor(clamped);
+    const nextIdx = Math.min(idx + 1, path.length - 1);
+    const frac = clamped - idx;
+
+    const p0 = path[idx];
+    const p1 = path[nextIdx];
+    if (!p0 || !p1) return;
+
+    const lat = p0.lat + (p1.lat - p0.lat) * frac;
+    const lng = p0.lng + (p1.lng - p0.lng) * frac;
+    const { tripId, mode } = p0;
+
+    // 1. Update 2-point Canvas tip FIRST (O(1) per frame, 100% welded to badge)
+    if (activeSegObj && tripId !== 0) {
+      updateLiveTip(activeSegObj, [lat, lng]);
+    } else {
+      updateLiveTip(null, null);
+    }
+
+    // 2. Move upright transport badge to the EXACT same coordinate
+    movingDot.setLatLng([lat, lng]);
+    const iconKey = `${mode}_${tripId}`;
+    if (iconKey !== lastIconKey) {
+      movingDot.setIcon(buildMoverIcon(mode, TC[tripId] || '#ffb300'));
+      lastIconKey = iconKey;
+      const el = movingDot.getElement();
+      cachedMoverRing = el ? el.querySelector('.mover-ring') : null;
+    }
+
+    // 3. Smooth shortest-arc bearing rotation (cached DOM node, zero querySelector per frame)
+    if (nextIdx > idx) {
+      const targetDeg = calcBearing([p0.lat, p0.lng], [p1.lat, p1.lng]);
+      smoothHeading = lerpAngle(smoothHeading, targetDeg, 0.18);
+      if (!cachedMoverRing) {
+        const el = movingDot.getElement();
+        cachedMoverRing = el ? el.querySelector('.mover-ring') : null;
+      }
+      if (cachedMoverRing) {
+        cachedMoverRing.style.transform = `rotate(${smoothHeading.toFixed(1)}deg)`;
+      }
+    }
+
+    // 4. Pooled Canvas comet trail behind the moving badge
+    if (tripId !== 0 && speedIdx <= 3) {
+      updateSparkPool(lat, lng, TC[tripId] || '#ffb300');
+    }
+
+    // 5. Smart Auto-Cam: gently glides if the vehicle nears viewport edge without fighting flyTo
+    if (followMode && !isCameraFlying) {
+      const now = performance.now();
+      if (now - lastAutoPanTime > 1500 && !map.getBounds().pad(-0.14).contains(L.latLng(lat, lng))) {
+        map.panTo([lat, lng], { animate: true, duration: 1.35, easeLinearity: 0.18 });
+        lastAutoPanTime = now;
+      }
+    }
+
+    document.getElementById('prog-bar').style.width = ((fFloat / (path.length - 1)) * 100) + '%';
+  }
+
+  function tick(now) {
+    if (!playing || !path.length) return;
+    if (!lastTickTime) lastTickTime = now;
+    const dt = Math.max(0, Math.min((now - lastTickTime) / 1000, 0.05)); // Clamp to [0, 0.05s] to prevent negative frame deltas or tab-switch jumps
+    lastTickTime = now;
+
+    const curMult = (path[frame] && path[frame].speedMult) ? path[frame].speedMult : 1;
+    const advance = dt * BASE_PTS_PER_SEC * SPEEDS[speedIdx] * curMult;
+    const nextFloat = Math.max(0, Math.min(frameFloat + advance, path.length - 1));
+    const targetInt = Math.floor(nextFloat);
+
+    // Commit every passed vertex in exact sequential order
+    while (frame < targetInt) {
+      frame++;
+      commitVertex(frame, false);
+      if (!playing) {
+        frameFloat = frame;
+        renderInterpolatedHead(frameFloat);
+        return; // e.g., Chandrashila or Eastern UP dwell pause triggered
+      }
+    }
+
+    frameFloat = nextFloat;
+    renderInterpolatedHead(frameFloat);
+
+    if (frameFloat >= path.length - 1) {
+      playing = false;
+      document.getElementById('play-btn').innerHTML = '&#9654; Replay';
+      document.getElementById('spot-card').classList.remove('spot-show');
+      updateLiveTip(null, null);
+      clearSparkPool();
+      if (destMarker) { try { map.removeLayer(destMarker); } catch (_) {} destMarker = null; }
+
+      // Grand Finale: fly out to all of India & re-illuminate all journeys!
+      flyToBlur(OVERVIEW_CENTER, OVERVIEW_ZOOM, 2.2);
+      illuminateAllTripsFinale();
+      setTimeout(showYearEnd, 1600);
+      return;
+    }
+
+    raf = requestAnimationFrame(tick);
+  }
+
+  // ── Jump directly to any Journey from the Pill Bar ───────────────────────────
+  function jumpToTrip(targetTripId) {
+    const targetFrame = tripStartFrame[targetTripId];
+    if (targetFrame === undefined) return;
+
+    const wasPlaying = playing;
+    clearAllMapState(false);
+
+    // Fast-forward silently up to targetFrame so prior journeys render as ghost trails
+    for (let f = 0; f < targetFrame; f++) {
+      commitVertex(f, true);
+    }
+
+    frame = targetFrame;
+    frameFloat = targetFrame;
+    lastDepartedTrip = 0;
+    commitVertex(frame, false);
+    renderInterpolatedHead(frameFloat);
+
+    if (wasPlaying) {
+      playing = true;
+      lastTickTime = performance.now();
+      document.getElementById('play-btn').innerHTML = '&#9646;&#9646; Pause';
+      raf = requestAnimationFrame(tick);
+    }
+  }
+
+  function startPlaybackNow() {
+    if (!path.length) return;
+    playing = true;
+    lastTickTime = performance.now();
+    document.getElementById('play-btn').innerHTML = '&#9646;&#9646; Pause';
+    raf = requestAnimationFrame(tick);
+  }
+
+  function togglePlay() {
+    if (!path.length) return;
+    if (autoPauseTimer) { clearTimeout(autoPauseTimer); autoPauseTimer = null; }
+    if (frameFloat >= path.length - 1) restart();
+
+    if (!playing) {
+      // Brief cinematic opening title on fresh start from frame 0
+      if (frame === 0 && !introPlayed) {
+        introPlayed = true;
+        const overlay = document.getElementById('intro-overlay');
+        overlay.classList.add('show');
+        document.getElementById('play-btn').innerHTML = '&#9646;&#9646; Pause';
+        setTimeout(() => {
+          overlay.classList.remove('show');
+          startPlaybackNow();
+        }, 1600);
+        return;
+      }
+      startPlaybackNow();
+    } else {
+      playing = false;
+      document.getElementById('play-btn').innerHTML = '&#9654; Play';
+      if (raf) { cancelAnimationFrame(raf); raf = null; }
+    }
+  }
+
+  function cycleSpeed() {
+    if (slowRestoreTimer) { clearTimeout(slowRestoreTimer); slowRestoreTimer = null; }
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    document.getElementById('speed-btn').textContent = SPEED_LABELS[speedIdx] + ' Speed';
+  }
+
+  function toggleFollow() {
+    followMode = !followMode;
+    const btn = document.getElementById('follow-btn');
+    btn.textContent = followMode ? '🎥 Auto-Cam' : '🎥 Free Cam';
+    btn.classList.toggle('active-btn', followMode);
+  }
+
+  let toastTimer = null;
+  function toggleCleanRecord() {
+    cleanRecord = !cleanRecord;
+    document.body.classList.toggle('clean-record', cleanRecord);
+    const toast = document.getElementById('record-toast');
+    if (cleanRecord) {
+      toast.style.opacity = '1';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2400);
+    } else {
+      toast.style.opacity = '0';
+    }
+  }
+
+  let igStoryMode = false;
+  function toggleIGStory() {
+    igStoryMode = !igStoryMode;
+    document.body.classList.toggle('ig-story', igStoryMode);
+    const btn = document.getElementById('ig-btn');
+    btn.classList.toggle('active-btn', igStoryMode);
+    btn.textContent = igStoryMode ? '🖥️ Fullscreen' : '📱 9:16 Story';
+    setTimeout(() => { map.invalidateSize(); }, 250);
+  }
+
+  function clearAllMapState(flyHome = true) {
+    playing = false;
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    if (autoPauseTimer)   { clearTimeout(autoPauseTimer);   autoPauseTimer = null; }
+    if (slowRestoreTimer) { clearTimeout(slowRestoreTimer); slowRestoreTimer = null; }
+    if (spotTimer)        { clearTimeout(spotTimer);        spotTimer = null; }
+
+    document.getElementById('year-end').classList.remove('ye-open');
+    document.getElementById('spot-card').classList.remove('spot-show');
+    document.getElementById('play-btn').innerHTML = '&#9654; Play';
+    document.getElementById('speed-btn').textContent = SPEED_LABELS[speedIdx] + ' Speed';
+
+    if (highlightMarker) { try { map.removeLayer(highlightMarker); } catch (_) {} highlightMarker = null; }
+    if (destMarker)      { try { map.removeLayer(destMarker); } catch (_) {} destMarker = null; }
+
+    Object.keys(tripLayers).forEach(id => {
+      tripLayers[id].segments.forEach(s => {
+        try { map.removeLayer(s.outer); } catch (_) {}
+        try { map.removeLayer(s.mid); } catch (_) {}
+        try { map.removeLayer(s.core); } catch (_) {}
+      });
+      tripLayers[id].dots.forEach(d => { try { map.removeLayer(d); } catch (_) {} });
+      delete tripLayers[id];
+    });
+
+    labelMarkers.forEach(l => { try { map.removeLayer(l); } catch (_) {} });
+    labelMarkers.length = 0;
+
+    frame = 0;
+    frameFloat = 0;
+    lastTickTime = 0;
+    introPlayed = false;
+    lastArrivedIdx = 0;
+    lastDepartedTrip = 0;
+    currentSpotlightTrip = 0;
+    activeSegObj = null;
+    activeSegKey = '';
+    lastIconKey = '';
+    cachedMoverRing = null;
+    tipStyleKey = '';
+    updateLiveTip(null, null);
+    clearSparkPool();
+
+    tripsVisited = new Set();
+    placesVisited = new Set(['Greater Noida']);
+
+    movingDot.setLatLng(BASE);
+    movingDot.setIcon(buildMoverIcon('car', '#ffb300'));
+    setInfoPanel(WP[0], false);
+    updateMonthRibbon(WP[0].d, '#ffb300');
+    updateTripStripActive(0);
+
+    document.getElementById('s-trips').textContent  = '0';
+    document.getElementById('s-places').textContent = '1';
+    document.getElementById('prog-bar').style.width = '0%';
+
+    if (flyHome) flyToBlur(OVERVIEW_CENTER, OVERVIEW_ZOOM, 1.5);
+  }
+
+  function restart() {
+    clearAllMapState(true);
+  }
+
+  // ── Year-End Summary Sidebar ──────────────────────────────────────────────────
+  function showYearEnd() {
+    function countUp(el, target, ms) {
+      let n = 0;
+      const step = target / (ms / 36);
+      const iv = setInterval(() => {
+        n = Math.min(n + step, target);
+        el.textContent = Math.round(n);
+        if (n >= target) clearInterval(iv);
+      }, 36);
+    }
+
+    const chips = document.getElementById('ye-chips');
+    chips.innerHTML = '';
+    Object.entries(TRIP_META).forEach(([idStr, meta]) => {
+      const id = Number(idStr);
+      const c = document.createElement('div');
+      c.className = 'ye-chip';
+      c.style.cssText = `background:${TC[id]}22;color:${TC[id]};border:1px solid ${TC[id]}55`;
+      c.textContent = meta.short;
+      chips.appendChild(c);
+    });
+
+    ['ye-trips', 'ye-places', 'ye-states'].forEach(id => {
+      document.getElementById(id).textContent = '0';
+    });
+
+    document.getElementById('year-end').classList.add('ye-open');
+    setTimeout(() => countUp(document.getElementById('ye-trips'),  tripsVisited.size,  850), 350);
+    setTimeout(() => countUp(document.getElementById('ye-places'), placesVisited.size, 850), 550);
+    setTimeout(() => countUp(document.getElementById('ye-states'), 4,                  850), 750);
+  }
+
+  function hideYearEnd() {
+    document.getElementById('year-end').classList.remove('ye-open');
+    setTimeout(restart, 550);
+  }
+
+  // ── Keyboard Shortcuts (Space = Play/Pause, H = Clean Record, S = 9:16 Story, R = Restart) ───
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === 'h' || e.key === 'H') {
+      toggleCleanRecord();
+    } else if (e.key === 's' || e.key === 'S') {
+      toggleIGStory();
+    } else if (e.key === 'r' || e.key === 'R') {
+      restart();
+    }
+  });
+
+  // ── Clickable Timeline Progress Bar Scrubber ──────────────────────────────────
+  document.getElementById('prog-track').addEventListener('click', e => {
+    if (!path.length) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const targetFrame = Math.floor(ratio * (path.length - 1));
+
+    const wasPlaying = playing;
+    clearAllMapState(false);
+
+    for (let f = 0; f < targetFrame; f++) {
+      commitVertex(f, true);
+    }
+
+    frame = targetFrame;
+    frameFloat = targetFrame;
+    lastDepartedTrip = 0;
+    commitVertex(frame, false);
+    renderInterpolatedHead(frameFloat);
+
+    if (wasPlaying) {
+      startPlaybackNow();
+    }
+  });
+
+  // Boot route loader
+  loadAllRoutes();
+  </script>
+</body>
+</html>
