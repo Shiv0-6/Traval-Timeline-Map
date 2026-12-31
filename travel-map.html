@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sibbu · 2026 Year in Travel</title>
+  <title>My 2026 · Selected Journeys</title>
 
   <!-- Leaflet 1.9.4 & AntPath -->
   <!-- Leaflet 1.9.4 -->
@@ -951,7 +951,7 @@
 
   <!-- Loader Screen -->
   <div id="loader">
-    <h1>Sibbu &nbsp;·&nbsp; <span>2026</span> &nbsp;Year in Travel</h1>
+    <h1>My <span>2026</span> &nbsp;·&nbsp; Selected Journeys</h1>
     <div id="loader-track"><div id="loader-fill"></div></div>
     <div id="loader-text">Initializing satellite map & routes...</div>
   </div>
@@ -991,9 +991,9 @@
 
   <!-- Brief Cinematic Opening Title -->
   <div id="intro-overlay">
-    <div class="intro-kicker">Sibbu · Travel Film</div>
+    <div class="intro-kicker">My 2026 · Travel Film</div>
     <div class="intro-main">2026</div>
-    <div class="intro-sub">A Year Across India</div>
+    <div class="intro-sub">Selected Journeys Across India</div>
   </div>
 
   <!-- Active Trip Info HUD -->
@@ -1014,9 +1014,9 @@
 
   <!-- Year-End Summary Sidebar -->
   <div id="year-end">
-    <div class="ye-name">Sibbu</div>
+    <div class="ye-name">My 2026</div>
     <div class="ye-title">2026</div>
-    <div class="ye-sub">Year in Travel</div>
+    <div class="ye-sub">Selected Journey Highlights</div>
     <div class="ye-rule"></div>
     <div class="ye-grid">
       <div><div class="ye-stat-n" id="ye-trips">0</div><div class="ye-stat-l">Journeys</div></div>
@@ -1034,11 +1034,9 @@
       🏍️ &nbsp;<span>Uttarakhand Circuit</span><br>
       &nbsp;&nbsp;&nbsp;&nbsp;Garhwal ridge &amp; valley loop<br><br>
       🌊 &nbsp;<span>Mumbai Coastline</span><br>
-      &nbsp;&nbsp;&nbsp;&nbsp;Arabian Sea &amp; heritage tour<br><br>
-      🔄 &nbsp;<span>Beta 2 ↔ Sector 122</span><br>
-      &nbsp;&nbsp;&nbsp;&nbsp;Greater Noida &amp; Noida daily loops
+      &nbsp;&nbsp;&nbsp;&nbsp;Arabian Sea &amp; heritage tour
     </div>
-    <button class="ye-replay" onclick="hideYearEnd()">▶ Replay 2026</button>
+    <button class="ye-replay" onclick="hideYearEnd()">▶ Replay Highlights</button>
   </div>
 
   <!-- Bottom-Left Live Counters -->
@@ -1083,6 +1081,7 @@
   const map = L.map('map', {
     center: OVERVIEW_CENTER,
     zoom: OVERVIEW_ZOOM,
+    zoomSnap: 1,
     zoomControl: true,
     attributionControl: false,
     preferCanvas: true
@@ -1092,7 +1091,11 @@
   const routeCanvas = L.canvas({ padding: 0.65 });
 
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 18
+    maxNativeZoom: 16,
+    maxZoom: 16,
+    keepBuffer: 6,
+    updateWhenIdle: false,
+    updateWhenZooming: false
   }).addTo(map);
 
   // Custom low-opacity state labels pane (replaces cluttered World_Boundaries_and_Places)
@@ -1177,6 +1180,7 @@
   const LUCKNOW = [26.8467, 80.9462];
   const GORAKHPUR = [26.7606, 83.3732];
   const YAMUNA_EXPWY = [27.3200, 77.7800];
+  const NOIDA_NCR = [28.5912, 77.3948];
 
   const TC = {
     0: '#94a3b8',
@@ -1188,19 +1192,19 @@
     6: '#fb923c', // Eastern UP → Mumbai
     7: '#a78bfa', // Lucknow
     8: '#f472b6', // Eastern UP (Nov)
-    9: '#38bdf8'  // Beta 2 ↔ Sector 122 (NCR Daily Loop)
+    9: '#38bdf8'  // NCR · Dec
   };
 
   const TRIP_META = {
-    1: { short: 'Mathura & Vrindavan', cam: [27.95, 77.60], zoom: 9 },
-    2: { short: 'Old & New Delhi',     cam: [28.58, 77.26], zoom: 11 },
-    3: { short: 'Eastern UP · Mar',    cam: [27.35, 80.80], zoom: 7 },
-    4: { short: 'Uttarakhand',         cam: [30.28, 78.62], zoom: 9 },
-    5: { short: 'Delhi Heritage',      cam: [28.59, 77.25], zoom: 11 },
-    6: { short: 'Mumbai',              cam: [22.40, 78.20], zoom: 6 },
-    7: { short: 'Lucknow',             cam: [27.60, 79.20], zoom: 7 },
-    8: { short: 'Eastern UP · Nov',    cam: [27.35, 80.80], zoom: 7 },
-    9: { short: 'Beta 2 ↔ Sec 122',    cam: [28.532, 77.458], zoom: 12 }
+    1: { short: 'Mathura & Vrindavan', bounds: [BASE, [27.4924, 77.6737], [27.5806, 77.6960]], maxZoom: 9 },
+    2: { short: 'Old & New Delhi',     bounds: [[28.51, 77.17], [28.67, 77.28]], maxZoom: 11 },
+    3: { short: 'Eastern UP · Mar',    bounds: [BASE, ANAND_VIHAR, LUCKNOW, GORAKHPUR, EASTERN_UP], maxZoom: 7 },
+    4: { short: 'Uttarakhand',         bounds: [BASE, [29.9457, 78.1642], [30.3165, 78.0322]], maxZoom: 8 },
+    5: { short: 'Delhi Heritage',      bounds: [[28.57, 77.19], [28.65, 77.29]], maxZoom: 11 },
+    6: { short: 'Mumbai',              bounds: [BASE, ANAND_VIHAR, LUCKNOW, GORAKHPUR, EASTERN_UP], maxZoom: 7 },
+    7: { short: 'Lucknow',             bounds: [BASE, LUCKNOW], maxZoom: 8 },
+    8: { short: 'Eastern UP · Nov',    bounds: [BASE, YAMUNA_EXPWY, LUCKNOW, GORAKHPUR, EASTERN_UP], maxZoom: 7 },
+    9: { short: 'NCR · Dec',           bounds: [[28.475, 77.380], [28.605, 77.528]], maxZoom: 11 }
   };
 
   const MODE_TEXT = {
@@ -1230,7 +1234,9 @@
     // Old & New Delhi Day Tour
     { p: [28.5535, 77.2588],  n: 'Lotus Temple',           d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Bahá\'í House of Worship', spot: 'temple', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lotus_Temple,_New_Delhi.jpg?width=320' },
     { p: [28.5244, 77.1855],  n: 'Qutb Minar',             d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'UNESCO heritage minaret', spot: 'monument', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Qutb_Minar_Minaret_Delhi_India.jpg?width=320' },
+    { p: [28.6143, 77.1994],  n: 'Rashtrapati Bhavan',     d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Raisina Hill & Kartavya Path', spot: 'monument' },
     { p: [28.6129, 77.2295],  n: 'India Gate',             d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Kartavya Path & war memorial', spot: 'gateway', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/India_Gate_in_New_Delhi_03-2016.jpg?width=320' },
+    { p: [28.6507, 77.2334],  n: 'Jama Masjid',            d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Historic Old Delhi mosque', spot: 'temple' },
     { p: [28.6562, 77.2410],  n: 'Lal Qila (Red Fort)',    d: 'Feb 8, 2026',   t: 'Old & New Delhi',      tn: 2, mode: 'car',   desc: 'Historic Mughal fortress', spot: 'fort', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Red_Fort_in_Delhi_03-2016_img3.jpg?width=320' },
     { p: BASE,                n: 'Greater Noida',          d: 'Feb 8, 2026',   t: 'Base · NCR',           tn: 0, mode: 'car' },
 
@@ -1238,7 +1244,8 @@
     { p: EASTERN_UP,          n: 'Eastern UP',             d: 'Mar 5, 2026',   t: 'Eastern UP',           tn: 3, mode: 'train', via: [ANAND_VIHAR, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: true },
     { p: BASE,                n: 'Greater Noida',          d: 'Mar 14, 2026',  t: 'Base · NCR',           tn: 0, mode: 'bus',   via: [GORAKHPUR, LUCKNOW, YAMUNA_EXPWY] },
 
-    // Uttarakhand Circuit (Bus to Dehradun, Motorcycle & Trek Loop)
+    // Uttarakhand Circuit (5-Day Trip · Bus to Dehradun, Motorcycle & Trek Loop)
+    { p: [29.9457, 78.1642],  n: 'Haridwar',               d: 'Mar 27, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'bus',   desc: 'Har Ki Pauri · Gateway to the hills', spot: 'river', camBounds: [[29.94, 77.98], [30.54, 79.24]], camMaxZoom: 9 },
     { p: [30.3165, 78.0322],  n: 'Dehradun',               d: 'Mar 27, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'bus',   desc: 'Gateway to the Garhwal hills' },
     { p: [30.0869, 78.2676],  n: 'Rishikesh',              d: 'Mar 27, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Yoga capital on the Ganga', spot: 'river', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rishikesh,_Lakshman_Jhula.jpg?width=320' },
     { p: [30.4280, 78.2050],  n: 'Maa Surkanda Devi',      d: 'Mar 28, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, desc: 'Hilltop Shakti Peeth · 2,756 m' },
@@ -1248,21 +1255,24 @@
     { p: [30.2250, 78.9793],  n: 'Srinagar Garhwal',       d: 'Mar 29, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true },
     { p: [30.2850, 78.9820],  n: 'Rudraprayag',            d: 'Mar 29, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, desc: 'Alaknanda & Mandakini sangam' },
     { p: [30.4300, 79.1150],  n: 'Ukhimath',               d: 'Mar 29, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true },
-    { p: [30.4850, 79.1500],  n: 'Chopta',                 d: 'Mar 30, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  slowAt: true, elev: '2,900 m', desc: 'Snow-dusted alpine meadows' },
+    { p: [30.5218, 79.1286],  n: 'Deoria Tal',             d: 'Mar 29, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  elev: '2,438 m', desc: 'Emerald alpine lake with Chaukhamba reflections', spot: 'hills' },
+    { p: [30.4850, 79.1500],  n: 'Chopta',                 d: 'Mar 30, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  slowAt: true, elev: '2,900 m', desc: 'Snow-dusted alpine meadows', camBounds: [[30.46, 79.12], [30.52, 79.25]], camMaxZoom: 12 },
     { p: [30.48944, 79.21528], n: 'Tungnath Temple',       d: 'Mar 30, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'trek',  slowAt: true, elev: '3,680 m', desc: "World's highest Shiva temple", spot: 'snowpeak', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chandrashila_tungnath.jpg?width=320' },
     { p: [30.48806, 79.22139], n: 'Chandrashila Summit',   d: 'Mar 30, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'trek',  special: true, pauseAt: true, elev: '4,000+ m', desc: 'Snow-capped 360° Himalayan summit', spot: 'summit', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chandra_Shila.JPG?width=320' },
-    { p: [30.1455, 78.5985],  n: 'Devprayag',              d: 'Mar 30, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, desc: 'Where the sacred Ganga begins' },
+    { p: [30.1455, 78.5985],  n: 'Devprayag',              d: 'Mar 30, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, desc: 'Where the sacred Ganga begins', camBounds: [[30.12, 77.97], [30.51, 78.64]], camMaxZoom: 10 },
     { p: [30.4280, 78.2050],  n: 'Maa Surkanda Devi',      d: 'Mar 31, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true },
-    { p: [30.4598, 78.0664],  n: 'Mussoorie',              d: 'Mar 31, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Queen of the Hills · 2,000 m', spot: 'hills' },
+    { p: [30.4598, 78.0664],  n: 'Mussoorie',              d: 'Mar 31, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Queen of the Hills · 2,000 m', spot: 'hills', camBounds: [[30.24, 77.98], [30.50, 78.16]], camMaxZoom: 11 },
     { p: [30.4867, 78.0366],  n: 'Kempty Falls',           d: 'Mar 31, 2026',  t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Cascading mountain waterfall', spot: 'waterfall', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kempty_Falls_Mussoorie.jpg?width=320' },
     { p: [30.3872, 78.1316],  n: 'Sahastradhara',          d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Sulphur springs & waterfalls' },
     { p: [30.3765, 78.0609],  n: "Robber's Cave",          d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Guchhupani river canyon cave' },
+    { p: [30.3438, 77.9996],  n: 'Forest Research Inst.',  d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Heritage FRI campus · Dehradun', spot: 'monument' },
     { p: [30.2512, 77.9977],  n: 'Buddha Temple',          d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  desc: 'Mindrolling Monastery · Dehradun', spot: 'temple' },
-    { p: [30.3165, 78.0322],  n: 'Dehradun',               d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, zoomOutTo: { c: [29.35, 77.80], z: 7 } },
+    { p: [30.3165, 78.0322],  n: 'Dehradun',               d: 'Apr 1, 2026',   t: 'Uttarakhand',          tn: 4, mode: 'moto',  noLabel: true, fitNextLeg: true, fitMaxZoom: 8 },
     { p: BASE,                n: 'Greater Noida',          d: 'Apr 2, 2026',   t: 'Base · NCR',           tn: 0, mode: 'bus' },
 
-    // Delhi Heritage Tour (April — Full 5-Stop Exploration)
+    // Delhi Heritage Tour (April — Full 6-Stop Exploration)
     { p: [28.6127, 77.2773],  n: 'Akshardham Temple',      d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'Grand architectural monument', spot: 'temple', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Akshardham_Delhi.jpg?width=320' },
+    { p: [28.6096, 77.2437],  n: 'Purana Qila',            d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'Ancient fortress on the Yamuna', spot: 'fort' },
     { p: [28.5933, 77.2507],  n: "Humayun's Tomb",         d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'UNESCO Mughal garden tomb', spot: 'monument', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tomb_of_Humayun,_Delhi.jpg?width=320' },
     { p: [28.5931, 77.2197],  n: 'Lodhi Garden',           d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: '15th-century tombs & lush gardens', spot: 'hills', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lodhi_Garden.jpg?width=320' },
     { p: [28.6264, 77.2091],  n: 'Bangla Sahib',           d: 'Apr 29, 2026',  t: 'Delhi Heritage Tour',  tn: 5, mode: 'car',   desc: 'Golden dome & peaceful Sarovar', spot: 'temple' },
@@ -1270,7 +1280,7 @@
     { p: BASE,                n: 'Greater Noida',          d: 'Apr 30, 2026',  t: 'Base · NCR',           tn: 0, mode: 'car' },
 
     // Eastern UP → Mumbai
-    { p: EASTERN_UP,          n: 'Eastern UP',             d: 'May 25, 2026',  t: 'Eastern UP → Mumbai',  tn: 6, mode: 'train', via: [ANAND_VIHAR, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: true },
+    { p: EASTERN_UP,          n: 'Eastern UP',             d: 'May 25, 2026',  t: 'Eastern UP → Mumbai',  tn: 6, mode: 'train', via: [ANAND_VIHAR, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: 1850, fitNextLeg: true, fitMaxZoom: 6 },
     { p: [19.031156, 72.859410], n: 'Mumbai',              d: 'Jun 7, 2026',   t: 'Mumbai',               tn: 6, mode: 'train', via: [[25.3176, 82.9739], [21.1458, 79.0882]], desc: 'Arrived in the City of Dreams' },
     { p: [18.9827, 72.8089],  n: 'Haji Ali Dargah',        d: 'Jun 8, 2026',   t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Iconic sea-surrounded landmark', spot: 'monument', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Haji_Ali_Dargah_by_Roshan_Jain.jpg?width=320' },
     { p: [18.9774, 72.8065],  n: 'Mahalakshmi Temple',     d: 'Jun 8, 2026',   t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Sacred coastal shrine' },
@@ -1279,857 +1289,742 @@
     { p: [18.9440, 72.8230],  n: 'Marine Drive',           d: 'Jun 10, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: "The Queen's Necklace", spot: 'coast', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Marine_Drive_Queens_Necklace_Mumbai.jpg?width=320' },
     { p: [18.9220, 72.8347],  n: 'Gateway of India',       d: 'Jun 12, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Iconic arch on the harbour front', spot: 'gateway', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mumbai_03-2016_30_Gateway_of_India.jpg?width=320' },
     { p: [18.9399, 72.8354],  n: 'Shivaji Terminus (CST)', d: 'Jun 13, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'UNESCO Victorian Gothic station' },
+    { p: [19.0170, 72.8305],  n: 'Siddhivinayak Temple',   d: 'Jun 14, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Iconic Prabhadevi temple', spot: 'temple' },
     { p: [19.0368, 72.8172],  n: 'Bandra–Worli Sea Link',  d: 'Jun 15, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Cable-stayed bridge over Mahim Bay', spot: 'bridge', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mumbai_Bandra-Worli_Sea_Link.jpg?width=320' },
-    { p: [19.0540, 72.8402],  n: 'Bandra Terminus',        d: 'Jun 17, 2026',  t: 'Mumbai → Delhi NCR',   tn: 6, mode: 'car',   noLabel: true, desc: 'Departing Mumbai by train to Delhi', zoomOutTo: { c: [23.85, 75.50], z: 5 } },
+    { p: [19.0988, 72.8265],  n: 'Juhu Beach',             d: 'Jun 16, 2026',  t: 'Mumbai',               tn: 6, mode: 'car',   desc: 'Evening breeze by the Arabian Sea', spot: 'coast' },
+    { p: [19.0540, 72.8402],  n: 'Bandra Terminus',        d: 'Jun 17, 2026',  t: 'Mumbai → Delhi NCR',   tn: 6, mode: 'car',   noLabel: true, desc: 'Departing Mumbai by train to Delhi', dwellAt: 1300, fitNextLeg: true, fitMaxZoom: 6 },
     { p: BASE,                n: 'Greater Noida',          d: 'Jun 18, 2026',  t: 'Base · NCR',           tn: 0, mode: 'train', via: [[22.3072, 73.1812], [26.9124, 75.7873]] },
 
     // Lucknow
-    { p: LUCKNOW,             n: 'Lucknow',                d: 'Aug 1, 2026',   t: 'Lucknow',              tn: 7, mode: 'bus',   desc: 'City of Nawabs · Bara Imambara', spot: 'monument', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bara_Imambara_Lucknow.jpg?width=320' },
-    { p: BASE,                n: 'Greater Noida',          d: 'Aug 3, 2026',   t: 'Base · NCR',           tn: 0, mode: 'bus' },
+    { p: LUCKNOW,             n: 'Lucknow',                d: 'Oct 17, 2026',  t: 'Lucknow',              tn: 7, mode: 'car',   via: [YAMUNA_EXPWY], desc: 'City of Nawabs & Bara Imambara', spot: 'monument', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bara_Imambara_Lucknow.jpg?width=320', dwellAt: 1300 },
+    { p: BASE,                n: 'Greater Noida',          d: 'Oct 19, 2026',  t: 'Base · NCR',           tn: 0, mode: 'car',   via: [YAMUNA_EXPWY] },
 
-    // Recent Journey (November) — Bus via Yamuna Expressway outbound & return (location shown on map, no private place names)
-    { p: EASTERN_UP,          n: 'Eastern UP',             d: 'Nov 5, 2026',   t: 'NCR → Eastern UP',     tn: 8, mode: 'bus',   via: [YAMUNA_EXPWY, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: true },
-    { p: BASE,                n: 'Greater Noida',          d: 'Nov 17, 2026',  t: 'Eastern UP → NCR',     tn: 0, mode: 'bus',   via: [GORAKHPUR, LUCKNOW, YAMUNA_EXPWY] },
+    // Eastern UP (November)
+    { p: EASTERN_UP,          n: 'Eastern UP',             d: 'Nov 6, 2026',   t: 'Eastern UP',           tn: 8, mode: 'bus',   via: [YAMUNA_EXPWY, LUCKNOW, GORAKHPUR], noLabel: true, dwellAt: true },
+    { p: BASE,                n: 'Greater Noida',          d: 'Nov 16, 2026',  t: 'Base · NCR',           tn: 0, mode: 'train', via: [GORAKHPUR, LUCKNOW, ANAND_VIHAR], desc: 'Back home in NCR' },
 
-    // Recent NCR Commute Loop (Timeline_2 · Beta 2, Greater Noida ↔ Sector 122, Noida)
-    { p: [28.4722, 77.4890],  n: 'Greater Noida',          d: 'Nov 24, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  noLabel: true, speedMult: 1.5, desc: 'Beta 2 · Pari Chowk & around Greater Noida' },
-    { p: [28.5957, 77.3989],  n: 'Sector 122, Noida',      d: 'Dec 1, 2026',   t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  via: [[28.5335, 77.4415]], speedMult: 1.5, desc: 'Daily ride via Greater Noida West' },
-    { p: [28.6224, 77.3782],  n: 'Noida Sector 62',        d: 'Dec 4, 2026',   t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  noLabel: true, speedMult: 1.6, desc: 'Around Noida & Sector 122' },
-    { p: [28.4465, 77.5024],  n: 'Greater Noida',          d: 'Dec 10, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  via: [[28.5335, 77.4415]], noLabel: true, speedMult: 1.6, desc: 'Back to Greater Noida' },
-    { p: BASE,                n: 'Beta 2, Greater Noida',  d: 'Dec 14, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  speedMult: 1.6, desc: 'Home base · Beta 2' },
-    { p: [28.5990, 77.4178],  n: 'Sector 122, Noida',      d: 'Dec 19, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  via: [[28.5534, 77.4867]], noLabel: true, speedMult: 1.7, desc: 'Around and around · Greater Noida ↔ Sec 122' },
-    { p: [28.4802, 77.4998],  n: 'Beta 2, Greater Noida',  d: 'Dec 26, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  via: [[28.5335, 77.4415]], noLabel: true, speedMult: 1.7, desc: 'Evening rides across Greater Noida' },
-    { p: [28.5957, 77.3989],  n: 'Sector 122, Noida',      d: 'Dec 30, 2026',  t: 'Beta 2 ↔ Sector 122',  tn: 9, mode: 'moto',  via: [[28.5534, 77.4867]], noLabel: true, speedMult: 1.7, desc: 'Closing out 2026 in Noida' },
-    { p: BASE,                n: 'Beta 2, Greater Noida',  d: 'Dec 31, 2026',  t: 'Base · NCR',           tn: 0, mode: 'moto',  via: [[28.5335, 77.4415]], speedMult: 1.5 }
+    // Year-End NCR Loops (Nov–Dec · Coordinates animated without displaying sector/block names)
+    { p: NOIDA_NCR,           n: 'Noida, NCR',             d: 'Nov 24, 2026',  t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
+    { p: BASE,                n: 'Greater Noida',          d: 'Dec 4, 2026',   t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
+    { p: NOIDA_NCR,           n: 'Noida, NCR',             d: 'Dec 12, 2026',  t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
+    { p: BASE,                n: 'Greater Noida',          d: 'Dec 19, 2026',  t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
+    { p: NOIDA_NCR,           n: 'Noida, NCR',             d: 'Dec 26, 2026',  t: 'NCR · Year-End',       tn: 9, mode: 'moto',  noLabel: true },
+    { p: BASE,                n: 'Greater Noida',          d: 'Dec 31, 2026',  t: 'Base · NCR',           tn: 0, mode: 'moto',  noLabel: true, desc: 'Wrapping up 2026 in NCR' }
   ];
 
   // ═══════════════════════════════════════════════════════════════════════════════
   // 3. OSRM ROUTING WITH CHAIKIN SMOOTHING, DISTANCE RESAMPLING & CACHING
   // ═══════════════════════════════════════════════════════════════════════════════
-  const CACHE_KEY = 'sibbu_travel_2026_routes_v10';
+  const CACHE_KEY = 'travel_2026_routes_v14';
 
   function haversineKm(a, b) {
     const R = 6371;
     const dLat = (b[0] - a[0]) * Math.PI / 180;
     const dLng = (b[1] - a[1]) * Math.PI / 180;
-    const la = a[0] * Math.PI / 180;
-    const lb = b[0] * Math.PI / 180;
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(la) * Math.cos(lb) * Math.sin(dLng / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(h));
+    const lat1 = a[0] * Math.PI / 180;
+    const lat2 = b[0] * Math.PI / 180;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
 
-  // Resamples a polyline into evenly spaced points by real geographic distance
-  // and applies a smooth pacing curve so short city hops and long rail legs both feel fluid
-  function chaikinSmooth(pts) {
-    if (!pts || pts.length < 3) return pts || [];
-    const out = [pts[0]];
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i];
-      const p1 = pts[i + 1];
-      out.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
-      out.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
-    }
-    out.push(pts[pts.length - 1]);
-    return out;
-  }
-
-  function resampleByDistance(pts) {
-    if (!pts || pts.length < 2) return pts || [];
-    pts = chaikinSmooth(pts);
-
-    const cumDist = [0];
-    for (let i = 1; i < pts.length; i++) {
-      cumDist.push(cumDist[i - 1] + haversineKm(pts[i - 1], pts[i]));
-    }
-    const totalKm = cumDist[cumDist.length - 1];
-    if (totalKm < 0.05) return [pts[0], pts[pts.length - 1]];
-
-    // Smooth non-linear pacing: ~45 steps for short city legs, ~260 steps for 1,400km rail legs
-    const targetSteps = Math.round(Math.max(42, Math.min(260, 26 * Math.pow(totalKm, 0.43))));
-    const out = [pts[0]];
-    let segIdx = 0;
-
-    for (let s = 1; s < targetSteps; s++) {
-      const targetD = (s / targetSteps) * totalKm;
-      while (segIdx < cumDist.length - 2 && cumDist[segIdx + 1] < targetD) {
-        segIdx++;
+  function chaikinSmooth(pts, passes = 2) {
+    if (!pts || pts.length < 3) return pts;
+    let cur = pts;
+    for (let pass = 0; pass < passes; pass++) {
+      const next = [cur[0]];
+      for (let i = 0; i < cur.length - 1; i++) {
+        const p0 = cur[i], p1 = cur[i + 1];
+        next.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
+        next.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
       }
-      const d0 = cumDist[segIdx];
-      const d1 = cumDist[segIdx + 1];
-      const ratio = d1 > d0 ? (targetD - d0) / (d1 - d0) : 0;
-      const p0 = pts[segIdx];
-      const p1 = pts[segIdx + 1];
+      next.push(cur[cur.length - 1]);
+      cur = next;
+    }
+    return cur;
+  }
+
+  function resampleByDistance(pts, targetCount) {
+    if (!pts || pts.length < 2) return pts || [];
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) {
+      cum.push(cum[i - 1] + haversineKm(pts[i - 1], pts[i]));
+    }
+    const total = cum[cum.length - 1];
+    if (total < 1e-6) return [pts[0], pts[pts.length - 1]];
+
+    const out = [];
+    let seg = 0;
+    for (let i = 0; i < targetCount; i++) {
+      const dist = (i / (targetCount - 1)) * total;
+      while (seg < cum.length - 2 && cum[seg + 1] < dist) seg++;
+      const d0 = cum[seg], d1 = cum[seg + 1];
+      const t = d1 > d0 ? (dist - d0) / (d1 - d0) : 0;
       out.push([
-        p0[0] + (p1[0] - p0[0]) * ratio,
-        p0[1] + (p1[1] - p0[1]) * ratio
+        pts[seg][0] + (pts[seg + 1][0] - pts[seg][0]) * t,
+        pts[seg][1] + (pts[seg + 1][1] - pts[seg][1]) * t
       ]);
     }
-    out.push(pts[pts.length - 1]);
     return out;
   }
 
-  function buildArc(a, b, viaArr, n = 36) {
-    if (viaArr && viaArr.length) {
-      const pts = [];
-      const all = [a, ...viaArr, b];
-      for (let s = 0; s < all.length - 1; s++) {
-        const seg = buildArc(all[s], all[s + 1], null, Math.ceil(n / (all.length - 1)));
-        pts.push(...(s === 0 ? seg : seg.slice(1)));
+  function buildFallbackCurve(anchors) {
+    const dense = [];
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i], b = anchors[i + 1];
+      const steps = 16;
+      const midLat = (a[0] + b[0]) / 2;
+      const midLng = (a[1] + b[1]) / 2;
+      const dx = b[1] - a[1], dy = b[0] - a[0];
+      const bend = 0.08;
+      const ctrl = [midLat - dx * bend, midLng + dy * bend];
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps;
+        const u = 1 - t;
+        dense.push([
+          u * u * a[0] + 2 * u * t * ctrl[0] + t * t * b[0],
+          u * u * a[1] + 2 * u * t * ctrl[1] + t * t * b[1]
+        ]);
       }
-      return pts;
     }
-    const pts = [];
-    const pl = -(b[1] - a[1]) * 0.1;
-    const pn =  (b[0] - a[0]) * 0.1;
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      const s = 4 * t * (1 - t);
-      pts.push([a[0] + (b[0] - a[0]) * t + pl * s, a[1] + (b[1] - a[1]) * t + pn * s]);
-    }
-    return pts;
+    dense.push(anchors[anchors.length - 1]);
+    return dense;
   }
 
-  async function fetchRoute(from, to, viaArr) {
-    let wps = `${from[1]},${from[0]}`;
-    if (viaArr) viaArr.forEach(v => { wps += `;${v[1]},${v[0]}`; });
-    wps += `;${to[1]},${to[0]}`;
+  async function fetchLegGeometry(fromPt, toPt, viaPts, mode) {
+    const anchors = [fromPt, ...(viaPts || []), toPt];
+
+    // Treks & long-distance rail lines use smooth natural curves
+    if (mode === 'trek') {
+      return resampleByDistance(chaikinSmooth(buildFallbackCurve(anchors), 2), 28);
+    }
+
+    const coordStr = anchors.map(p => `${p[1].toFixed(5)},${p[0].toFixed(5)}`).join(';');
+    const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=simplified&geometries=geojson`;
+
     try {
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 9000);
-      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${wps}?overview=full&geometries=geojson`, { signal: ctrl.signal });
-      clearTimeout(t);
+      const timer = setTimeout(() => ctrl.abort(), 5500);
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('OSRM status ' + res.status);
       const data = await res.json();
-      if (data.code === 'Ok' && data.routes && data.routes.length) {
-        return data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+      if (!data.routes || !data.routes[0] || !data.routes[0].geometry) {
+        throw new Error('No route geometry');
       }
-    } catch (_) {}
-    return buildArc(from, to, viaArr);
+      const raw = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+      const smoothed = chaikinSmooth(raw, 2);
+      const km = haversineKm(fromPt, toPt);
+      const targetPts = Math.max(24, Math.min(180, Math.round(24 + Math.sqrt(km) * 4.5)));
+      return resampleByDistance(smoothed, targetPts);
+    } catch (_) {
+      const km = haversineKm(fromPt, toPt);
+      const targetPts = Math.max(24, Math.min(150, Math.round(24 + Math.sqrt(km) * 4)));
+      return resampleByDistance(chaikinSmooth(buildFallbackCurve(anchors), 2), targetPts);
+    }
   }
 
-  async function loadAllRoutes() {
-    const total = WP.length - 1;
-    let cachedSegments = null;
+  // Global flattened playback timeline
+  let timelinePts = [];    // Array of { lat, lng, legIdx, wpIdx, tn, mode, color }
+  let wpStartIdx  = [];    // timeline index where each WP[i] is reached
+  let tripFirstIdx = {};   // first timeline index for each trip number (1..9)
+  let legBoundsMap = {};   // legIdx -> array of [lat, lng] points for full-route framing
 
+  async function loadAllRoutes() {
+    const fillEl = document.getElementById('loader-fill');
+    const textEl = document.getElementById('loader-text');
+
+    let cached = null;
     try {
-      const rawCache = localStorage.getItem(CACHE_KEY);
-      if (rawCache) {
-        const parsed = JSON.parse(rawCache);
-        if (Array.isArray(parsed) && parsed.length === total) {
-          cachedSegments = parsed;
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === WP.length - 1) {
+          cached = parsed;
         }
       }
-    } catch (_) {}
-
-    const segmentsToSave = [];
-
-    for (let i = 0; i < total; i++) {
-      const pct = Math.round(((i + 1) / total) * 100);
-      document.getElementById('loader-fill').style.width = pct + '%';
-      document.getElementById('loader-text').textContent = cachedSegments
-        ? `Loading cached routes... (${i + 1} / ${total})`
-        : `Mapping real road geometry... (${i + 1} / ${total})`;
-
-      const src  = WP[i];
-      const dest = WP[i + 1];
-      // Assign every leg to its active tripId (including return leg back to Home)
-      const legTripId = dest.tn !== 0 ? dest.tn : src.tn;
-
-      let pts;
-      if (cachedSegments) {
-        pts = cachedSegments[i];
-      } else {
-        const raw = await fetchRoute(src.p, dest.p, dest.via);
-        pts = resampleByDistance(raw);
-        segmentsToSave.push(pts);
-        if (i % 4 === 3) await new Promise(r => setTimeout(r, 180));
-      }
-
-      if (legTripId !== 0 && tripStartFrame[legTripId] === undefined) {
-        tripStartFrame[legTripId] = path.length;
-      }
-
-      for (let j = 0; j < pts.length - 1; j++) {
-        path.push({
-          lat: pts[j][0],
-          lng: pts[j][1],
-          fromIdx: i,
-          toIdx: i + 1,
-          tripId: legTripId,
-          mode: dest.mode,
-          speedMult: dest.speedMult || 1,
-          isReturn: dest.tn === 0
-        });
-      }
+    } catch (_) {
+      cached = null;
     }
 
-    // Final endpoint frame
-    const lastIdx = WP.length - 1;
-    path.push({
-      lat: WP[lastIdx].p[0],
-      lng: WP[lastIdx].p[1],
-      fromIdx: lastIdx,
-      toIdx: lastIdx,
-      tripId: 0,
-      mode: WP[lastIdx].mode,
-      speedMult: 1,
-      isReturn: true
-    });
+    const legGeoms = [];
+    const totalLegs = WP.length - 1;
 
-    if (!cachedSegments && segmentsToSave.length === total) {
+    for (let i = 0; i < totalLegs; i++) {
+      const fromWp = WP[i];
+      const toWp   = WP[i + 1];
+      let pts;
+
+      if (cached) {
+        pts = cached[i];
+      } else {
+        textEl.textContent = `Routing leg ${i + 1} / ${totalLegs}: ${toWp.n}...`;
+        pts = await fetchLegGeometry(fromWp.p, toWp.p, toWp.via, toWp.mode);
+      }
+
+      legGeoms.push(pts);
+      const pct = Math.round(((i + 1) / totalLegs) * 100);
+      fillEl.style.width = pct + '%';
+    }
+
+    if (!cached) {
       try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(segmentsToSave));
+        localStorage.setItem(CACHE_KEY, JSON.stringify(legGeoms));
       } catch (_) {}
     }
 
-    document.getElementById('loader-fill').style.width = '100%';
-    document.getElementById('loader-text').textContent = 'Ready for takeoff!';
-    setTimeout(showUI, 420);
-  }
+    // Flatten into unified vertex array
+    timelinePts = [];
+    wpStartIdx  = new Array(WP.length).fill(0);
+    tripFirstIdx = {};
+    legBoundsMap = {};
 
-  function showUI() {
-    const loader = document.getElementById('loader');
-    loader.style.opacity = '0';
-    setTimeout(() => { loader.style.display = 'none'; }, 600);
-    ['info', 'stats', 'year-wm', 'legend', 'controls', 'prog-track', 'trip-strip', 'month-ribbon'].forEach(id => {
-      document.getElementById(id).style.display = '';
-    });
-    buildTripStrip();
-    setInfoPanel(WP[0], false);
-    updateMonthRibbon(WP[0].d, '#ffb300');
-  }
+    wpStartIdx[0] = 0;
+    for (let i = 0; i < totalLegs; i++) {
+      const toWp = WP[i + 1];
+      const pts  = legGeoms[i];
+      const tn   = toWp.tn;
+      const color = TC[tn] || '#ffb300';
+      legBoundsMap[i] = pts;
 
-  // ═══════════════════════════════════════════════════════════════════════════════
-  // 4. ROUTE STATE, CANVAS POLYLINE ENGINE & TRIP SPOTLIGHTING
-  // ═══════════════════════════════════════════════════════════════════════════════
-  const path = [];
-  const tripStartFrame = {};
-  const tripLayers = {};
-  let currentSpotlightTrip = 0;
-  let activeSegObj = null;
-  let activeSegKey = '';
-
-  function ensureTripGroup(tripId) {
-    if (!tripLayers[tripId]) {
-      tripLayers[tripId] = { segments: [], dots: [] };
-    }
-    return tripLayers[tripId];
-  }
-
-  function getModeStyle(mode) {
-    if (mode === 'bus')   return { dash: '8, 5',  w: 2.6 };
-    if (mode === 'train') return { dash: '14, 6', w: 3.4 };
-    if (mode === 'trek')  return { dash: '3, 5',  w: 2.2 };
-    return { dash: null, w: 3.0 };
-  }
-
-  function createTripSegment(tripId, mode) {
-    const color = TC[tripId] || '#ffb300';
-    const { dash, w } = getModeStyle(mode);
-
-    const outer = L.polyline([], {
-      renderer: routeCanvas,
-      color,
-      weight: w + 8,
-      opacity: 0.18,
-      lineCap: 'round',
-      lineJoin: 'round',
-      interactive: false
-    }).addTo(map);
-
-    const mid = L.polyline([], {
-      renderer: routeCanvas,
-      color,
-      weight: w + 3,
-      opacity: 0.45,
-      dashArray: dash,
-      lineCap: 'round',
-      lineJoin: 'round',
-      interactive: false
-    }).addTo(map);
-
-    const core = L.polyline([], {
-      renderer: routeCanvas,
-      color: '#ffffff',
-      weight: Math.max(1.4, w - 0.8),
-      opacity: 0.9,
-      dashArray: dash,
-      lineCap: 'round',
-      lineJoin: 'round',
-      interactive: false
-    }).addTo(map);
-
-    const segObj = { outer, mid, core, committedPts: [], tripId, mode };
-    ensureTripGroup(tripId).segments.push(segObj);
-    return segObj;
-  }
-
-  // Dedicated 2-point O(1) live tip polylines prevent re-projecting the full path on every animation frame
-  const tipOuter = L.polyline([], { renderer: routeCanvas, color: '#ffb300', weight: 11, opacity: 0.22, lineCap: 'round', interactive: false }).addTo(map);
-  const tipMid   = L.polyline([], { renderer: routeCanvas, color: '#ffb300', weight: 6,  opacity: 0.55, lineCap: 'round', interactive: false }).addTo(map);
-  const tipCore  = L.polyline([], { renderer: routeCanvas, color: '#ffffff', weight: 2.2, opacity: 0.92, lineCap: 'round', interactive: false }).addTo(map);
-  let tipStyleKey = '';
-
-  function appendVertexToSegment(segObj, latLng) {
-    if (!segObj) return;
-    segObj.committedPts.push(latLng);
-    segObj.outer.addLatLng(latLng);
-    segObj.mid.addLatLng(latLng);
-    segObj.core.addLatLng(latLng);
-  }
-
-  function updateLiveTip(segObj, headLatLng) {
-    if (!segObj || !headLatLng || !segObj.committedPts.length) {
-      if (tipOuter.getLatLngs().length) {
-        tipOuter.setLatLngs([]);
-        tipMid.setLatLngs([]);
-        tipCore.setLatLngs([]);
+      if (tn > 0 && tripFirstIdx[tn] === undefined) {
+        tripFirstIdx[tn] = timelinePts.length;
       }
-      return;
-    }
-    const key = `${segObj.tripId}_${segObj.mode}`;
-    if (key !== tipStyleKey) {
-      const color = TC[segObj.tripId] || '#ffb300';
-      const { dash, w } = getModeStyle(segObj.mode);
-      tipOuter.setStyle({ color, weight: w + 8, opacity: 0.22 });
-      tipMid.setStyle({ color, weight: w + 3, opacity: 0.55, dashArray: dash });
-      tipCore.setStyle({ color: '#ffffff', weight: Math.max(1.4, w - 0.8), opacity: 0.92, dashArray: dash });
-      tipStyleKey = key;
-    }
-    const anchor = segObj.committedPts[segObj.committedPts.length - 1];
-    const pair = [anchor, headLatLng];
-    tipOuter.setLatLngs(pair);
-    tipMid.setLatLngs(pair);
-    tipCore.setLatLngs(pair);
-  }
 
-  function spotlightTrip(activeTripId) {
-    currentSpotlightTrip = activeTripId;
-    updateTripStripActive(activeTripId);
-
-    Object.entries(tripLayers).forEach(([idStr, grp]) => {
-      const isAct = Number(idStr) === activeTripId;
-      grp.segments.forEach(s => {
-        s.outer.setStyle({ opacity: isAct ? 0.22 : 0.04 });
-        s.mid.setStyle({ opacity: isAct ? 0.55 : 0.14 });
-        s.core.setStyle({ opacity: isAct ? 0.92 : 0.22 });
-      });
-      grp.dots.forEach(d => {
-        d.setStyle({
-          opacity: isAct ? 0.95 : 0.28,
-          fillOpacity: isAct ? 1 : 0.28
+      const startK = (i === 0) ? 0 : 1;
+      for (let k = startK; k < pts.length; k++) {
+        timelinePts.push({
+          lat: pts[k][0],
+          lng: pts[k][1],
+          legIdx: i,
+          wpIdx: i + 1,
+          tn,
+          mode: toWp.mode,
+          color
         });
-      });
-    });
-  }
-
-  function illuminateAllTripsFinale() {
-    updateTripStripActive(0);
-    Object.values(tripLayers).forEach(grp => {
-      grp.segments.forEach(s => {
-        s.outer.setStyle({ opacity: 0.20 });
-        s.mid.setStyle({ opacity: 0.65 });
-        s.core.setStyle({ opacity: 0.92 });
-      });
-      grp.dots.forEach(d => {
-        d.setStyle({ opacity: 0.95, fillOpacity: 1 });
-      });
-    });
-  }
-
-  // ═══════════════════════════════════════════════════════════════════════════════
-  // 5. CAMERA CONTROLLER & UPRIGHT TRANSPORT BADGE
-  // ═══════════════════════════════════════════════════════════════════════════════
-  let isCameraFlying = false;
-  let lastAutoPanTime = 0;
-  let flyEndTimer = null;
-
-  function flyToBlur(center, zoom, duration = 1.8) {
-    isCameraFlying = true;
-    if (flyEndTimer) clearTimeout(flyEndTimer);
-    map.flyTo(center, zoom, {
-      duration,
-      easeLinearity: 0.25
-    });
-    flyEndTimer = setTimeout(() => {
-      isCameraFlying = false;
-      flyEndTimer = null;
-    }, Math.round(duration * 1000) + 180);
-  }
-
-  map.on('moveend', () => {
-    isCameraFlying = false;
-  });
-
-  function buildMoverIcon(mode, color) {
-    const emoji = MODE_EMOJI[mode] || '🚗';
-    return L.divIcon({
-      className: '',
-      html: `
-        <div class="mover-container" style="--mc:${color}">
-          <div class="mover-ring"><div class="mover-arrow"></div></div>
-          <div class="mover-badge">${emoji}</div>
-        </div>
-      `,
-      iconSize: [44, 44],
-      iconAnchor: [22, 22]
-    });
-  }
-
-  const movingDot = L.marker(BASE, {
-    icon: buildMoverIcon('car', '#ffb300'),
-    pane: 'placeNames',
-    zIndexOffset: 2000
-  }).addTo(map);
-
-  // ═══════════════════════════════════════════════════════════════════════════════
-  // 6. CLEAN LANDMARK SPOTLIGHT CARDS (REAL PHOTOS + SVG FALLBACK) & MARKERS
-  // ═══════════════════════════════════════════════════════════════════════════════
-  // Zero-allocation pooled comet trail on Canvas (eliminates DOM churn & GC stutters)
-  const SPARK_POOL_SIZE = 4;
-  const sparkPool = Array.from({ length: SPARK_POOL_SIZE }, () =>
-    L.circleMarker([0, 0], {
-      renderer: routeCanvas,
-      radius: 3.2,
-      fillColor: '#ffb300',
-      fillOpacity: 0,
-      color: 'transparent',
-      weight: 0,
-      interactive: false
-    }).addTo(map)
-  );
-  let sparkCursor = 0;
-  let cometTick = 0;
-
-  function updateSparkPool(lat, lng, color) {
-    cometTick++;
-    if (cometTick % 5 !== 0) return;
-    const m = sparkPool[sparkCursor];
-    m.setLatLng([lat, lng]);
-    m.setStyle({ fillColor: color, fillOpacity: 0.45 });
-    for (let i = 1; i < SPARK_POOL_SIZE; i++) {
-      const idx = (sparkCursor - i + SPARK_POOL_SIZE) % SPARK_POOL_SIZE;
-      sparkPool[idx].setStyle({ fillOpacity: Math.max(0, 0.36 - i * 0.11) });
+      }
+      wpStartIdx[i + 1] = timelinePts.length - 1;
     }
-    sparkCursor = (sparkCursor + 1) % SPARK_POOL_SIZE;
+
+    textEl.textContent = 'Ready!';
   }
 
-  function clearSparkPool() {
-    sparkPool.forEach(m => m.setStyle({ fillOpacity: 0 }));
-  }
-
-  // Fallback SVG Icons if a landmark photo is unavailable or offline
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 4. VISUAL HELPERS, SPOTLIGHT CARDS, LABELS & MONTH RIBBON
+  // ═══════════════════════════════════════════════════════════════════════════════
   const SPOT_SVGS = {
-    summit:   { bg: 'linear-gradient(135deg,#0c4a6e,#1e3a8a)', svg: '<svg width="38" height="38" viewBox="0 0 38 38" fill="none"><path d="M3 31L14 11L21 22L26 15L35 31H3Z" fill="#38bdf8" fill-opacity="0.35" stroke="#e0f2fe" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 11L10.5 17.5L14 16L17.2 18L14 11Z" fill="#fff"/><path d="M26 15L23.5 19.5L26 18.5L28.5 20L26 15Z" fill="#fff"/><circle cx="29" cy="8" r="3" fill="#fde047"/></svg>' },
-    snowpeak: { bg: 'linear-gradient(135deg,#1e3a8a,#312e81)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M4 29L18 7L32 29H4Z" fill="#bae6fd" fill-opacity="0.28" stroke="#f0f9ff" stroke-width="1.8" stroke-linejoin="round"/><path d="M18 7L13 15.5L18 13.5L23 15.5L18 7Z" fill="#fff"/><circle cx="9" cy="10" r="1.5" fill="#fff"/><circle cx="27" cy="12" r="1.5" fill="#fff"/></svg>' },
-    temple:   { bg: 'linear-gradient(135deg,#78350f,#451a03)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M18 5L24 16H12L18 5Z" fill="#fbbf24" fill-opacity="0.45" stroke="#fde68a" stroke-width="1.6"/><rect x="10" y="16" width="16" height="13" rx="1.5" stroke="#fde68a" stroke-width="1.6"/><path d="M15 29V22H21V29" stroke="#fbbf24" stroke-width="1.6"/></svg>' },
-    monument: { bg: 'linear-gradient(135deg,#064e3b,#065f46)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M15 30L16.5 7H19.5L21 30H15Z" fill="#34d399" fill-opacity="0.35" stroke="#a7f3d0" stroke-width="1.6"/><path d="M14 14H22M13.5 21H22.5M10 30H26" stroke="#a7f3d0" stroke-width="1.6" stroke-linecap="round"/></svg>' },
-    fort:     { bg: 'linear-gradient(135deg,#7f1d1d,#450a0a)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M6 29V15H11V19H15V13H21V19H25V15H30V29H6Z" fill="#f87171" fill-opacity="0.35" stroke="#fecaca" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 29V23C15 21.3 16.3 20 18 20C19.7 20 21 21.3 21 23V29" stroke="#fca5a5" stroke-width="1.6"/></svg>' },
-    river:    { bg: 'linear-gradient(135deg,#0f766e,#115e59)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M5 17C9 14 13 20 18 17C23 14 27 20 31 17" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/><path d="M5 23C9 20 13 26 18 23C23 20 27 26 31 23" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="10" r="3" fill="#fde047"/></svg>' },
-    hills:    { bg: 'linear-gradient(135deg,#14532d,#064e3b)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M4 28C9 18 14 15 19 22C23 15 27 16 32 28H4Z" fill="#4ade80" fill-opacity="0.35" stroke="#bbf7d0" stroke-width="1.6"/><circle cx="26" cy="10" r="3" fill="#fef08a"/></svg>' },
-    waterfall:{ bg: 'linear-gradient(135deg,#0369a1,#0c4a6e)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M13 8V26M18 8V27M23 8V25" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/><path d="M8 28C12 26 24 26 28 28" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/></svg>' },
-    coast:    { bg: 'linear-gradient(135deg,#9a3412,#7c2d12)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M6 24C12 20 24 20 30 24" stroke="#fdba74" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="16" r="5" fill="#fb923c" fill-opacity="0.55" stroke="#fed7aa" stroke-width="1.6"/></svg>' },
-    gateway:  { bg: 'linear-gradient(135deg,#92400e,#78350f)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M7 29V13H29V29H23V20C23 17.2 20.8 15 18 15C15.2 15 13 17.2 13 20V29H7Z" fill="#fbbf24" fill-opacity="0.35" stroke="#fde68a" stroke-width="1.6"/><path d="M5 13H31" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/></svg>' },
-    bridge:   { bg: 'linear-gradient(135deg,#1e3a8a,#172554)', svg: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M5 24H31M18 9V24M18 11L9 24M18 11L27 24M18 15L13 24M18 15L23 24" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round"/></svg>' }
+    temple:    `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd54f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L8 8h8l-4-6z"/><path d="M5 12h14"/><path d="M6 12v8h12v-8"/><path d="M10 20v-4h4v4"/></svg>`,
+    monument:  `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V9l6-5 6 5v12"/><path d="M10 21v-6a2 2 0 0 1 4 0v6"/></svg>`,
+    gateway:   `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V6h14v15"/><path d="M9 21v-7a3 3 0 0 1 6 0v7"/><path d="M3 6h18"/></svg>`,
+    fort:      `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M4 21V7h3v3h3V7h4v3h3V7h3v14"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/></svg>`,
+    river:     `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M4 8l4-4 4 4 4-4 4 4"/></svg>`,
+    hills:     `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20l7-11 4 6 3-4 6 9H2z"/></svg>`,
+    snowpeak:  `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20L10 5l5 9 3-4 4 10H2z"/><path d="M7.5 9.8L10 11l2.3-1.4"/></svg>`,
+    summit:    `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20L12 3l10 17H2z"/><path d="M8.5 9L12 11l3.5-2"/></svg>`,
+    waterfall: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12"/><path d="M8 4v12"/><path d="M12 4v14"/><path d="M16 4v12"/><path d="M4 20c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 4 0"/></svg>`,
+    coast:     `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3"/><path d="M2 16c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M2 20c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/></svg>`,
+    bridge:    `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h20"/><path d="M6 16V7l6 9"/><path d="M18 16V7l-6 9"/><path d="M2 16l4-9"/><path d="M22 16l-4-9"/></svg>`
   };
 
   let spotTimer = null;
-  function showSpotCard(w) {
-    if (!w.spot && !w.img) return;
+  function showSpotlight(wp, color) {
+    if (!wp.spot && !wp.img) return;
     const card = document.getElementById('spot-card');
-    const cfg = SPOT_SVGS[w.spot] || SPOT_SVGS.monument;
-    const accent = TC[w.tn] || '#ffb300';
+    const art  = document.getElementById('spot-art');
+    const kick = document.getElementById('spot-kicker');
+    const tit  = document.getElementById('spot-title');
+    const sub  = document.getElementById('spot-sub');
 
-    card.style.setProperty('--spot-c', accent);
-    card.style.setProperty('--spot-glow', accent + '44');
-    const art = document.getElementById('spot-art');
-    art.style.setProperty('--spot-bg', cfg.bg);
+    card.style.setProperty('--spot-c', color);
+    card.style.setProperty('--spot-glow', color + '44');
+    kick.textContent = wp.special ? '⛰️ SUMMIT HIGHLIGHT' : (wp.t || 'HIGHLIGHT');
+    tit.textContent  = wp.n;
+    sub.textContent  = wp.elev ? `${wp.elev} · ${wp.desc || ''}` : (wp.desc || wp.d);
 
-    if (w.img) {
+    const fallbackSvg = SPOT_SVGS[wp.spot] || SPOT_SVGS.monument;
+    if (wp.img) {
       art.innerHTML = '';
       const img = document.createElement('img');
-      img.src = w.img;
-      img.alt = w.n;
-      img.loading = 'eager';
-      img.referrerPolicy = 'no-referrer';
-      img.onerror = () => { art.innerHTML = cfg.svg; };
+      img.src = wp.img;
+      img.alt = wp.n;
+      img.onerror = () => { art.innerHTML = fallbackSvg; };
       art.appendChild(img);
     } else {
-      art.innerHTML = cfg.svg;
+      art.innerHTML = fallbackSvg;
     }
 
-    document.getElementById('spot-kicker').textContent = w.elev ? `ALTITUDE · ${w.elev}` : (w.t || 'HIGHLIGHT');
-    document.getElementById('spot-title').textContent = w.n;
-    document.getElementById('spot-sub').textContent = w.desc || w.d;
-
     card.classList.add('spot-show');
-    if (spotTimer) clearTimeout(spotTimer);
-    spotTimer = setTimeout(() => {
-      card.classList.remove('spot-show');
-      spotTimer = null;
-    }, w.special ? 4600 : 3000);
+    clearTimeout(spotTimer);
+    spotTimer = setTimeout(() => card.classList.remove('spot-show'), wp.special ? 4600 : 3000);
   }
 
-  let highlightMarker = null;
-  let destMarker = null;
-  const labelMarkers = [];
-
-  function updateHighlight(w) {
-    if (highlightMarker) { map.removeLayer(highlightMarker); highlightMarker = null; }
-    if (w.tn === 0) return;
-
-    const isSpecial = !!w.special;
-    const html   = isSpecial
-      ? `<div class="summit-highlight" style="--hc:${TC[w.tn]}"></div>`
-      : `<div class="place-highlight" style="--hc:${TC[w.tn]}"></div>`;
-    const size   = isSpecial ? [58, 58] : [36, 36];
-    const anchor = isSpecial ? [29, 29] : [18, 18];
-
-    const hm = L.marker(w.p, {
-      icon: L.divIcon({ className: '', html, iconSize: size, iconAnchor: anchor }),
-      pane: 'placeNames',
-      zIndexOffset: 1300
-    }).addTo(map);
-    highlightMarker = hm;
-
-    setTimeout(() => {
-      if (highlightMarker === hm) { map.removeLayer(hm); highlightMarker = null; }
-    }, isSpecial ? 4200 : 2500);
+  function hideSpotlight() {
+    clearTimeout(spotTimer);
+    document.getElementById('spot-card').classList.remove('spot-show');
   }
 
-  function updateDestPreview(nextWp) {
-    if (destMarker) { try { map.removeLayer(destMarker); } catch (_) {} destMarker = null; }
-    if (!nextWp || nextWp.tn === 0) return;
-    const icon = L.divIcon({
-      className: '',
-      html: `<div class="dest-target" style="border-color:${TC[nextWp.tn]}aa"></div>`,
-      iconSize: [20, 20],
-      iconAnchor: [10, 10]
+  const MONTH_MAP = {
+    Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6,
+    Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12
+  };
+
+  function updateMonthRibbon(dateStr, accent) {
+    const token = (dateStr || '').split(' ')[0];
+    const m = MONTH_MAP[token] || 1;
+    document.querySelectorAll('#month-ribbon .m-item').forEach(el => {
+      const em = parseInt(el.dataset.m, 10);
+      el.classList.toggle('m-active', em === m);
+      el.classList.toggle('m-past', em < m);
+      if (em === m) el.style.setProperty('--m-accent', accent || '#ffb300');
     });
-    destMarker = L.marker(nextWp.p, { icon, pane: 'placeNames', zIndexOffset: 900 }).addTo(map);
   }
 
-  function flashArrive(pos, color) {
-    const icon = L.divIcon({
-      className: '',
-      html: `<div class="arrive-flash" style="--fc:${color}"></div>`,
-      iconSize: [20, 20],
-      iconAnchor: [10, 10]
-    });
-    const m = L.marker(pos, { icon, pane: 'placeNames', zIndexOffset: 1200 }).addTo(map);
-    setTimeout(() => { try { map.removeLayer(m); } catch (_) {} }, 950);
+  function getSeasonBadge(dateStr) {
+    const token = (dateStr || '').split(' ')[0];
+    const m = MONTH_MAP[token] || 1;
+    if (m <= 2 || m === 12) return '❄️ Winter';
+    if (m <= 4) return '🌸 Spring';
+    if (m <= 6) return '☀️ Summer';
+    if (m <= 9) return '🌧️ Monsoon';
+    return '🍂 Autumn';
   }
 
-  function calcBearing(a, b) {
-    const dL = (b[1] - a[1]) * Math.PI / 180;
-    const la = a[0] * Math.PI / 180;
-    const lb = b[0] * Math.PI / 180;
-    const y = Math.sin(dL) * Math.cos(lb);
-    const x = Math.cos(la) * Math.sin(lb) - Math.sin(la) * Math.cos(lb) * Math.cos(dL);
+  function calcBearing(p0, p1) {
+    const lat1 = p0[0] * Math.PI / 180;
+    const lat2 = p1[0] * Math.PI / 180;
+    const dLng = (p1[1] - p0[1]) * Math.PI / 180;
+    const y = Math.sin(dLng) * Math.cos(lat2);
+    const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
     return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
   }
 
-  function lerpAngle(current, target, factor) {
-    let diff = ((target - current + 540) % 360) - 180;
-    return (current + diff * factor + 360) % 360;
+  function lerpAngle(a, b, t) {
+    let diff = ((b - a + 540) % 360) - 180;
+    return (a + diff * t + 360) % 360;
   }
 
-  function updateMonthRibbon(dateStr, accentColor) {
-    const m = new Date(dateStr).getMonth() + 1;
-    if (!m || isNaN(m)) return;
-    document.querySelectorAll('#month-ribbon .m-item').forEach(el => {
-      const em = Number(el.dataset.m);
-      el.classList.toggle('m-active', em === m);
-      el.classList.toggle('m-past', em < m);
-      if (em === m) el.style.setProperty('--m-accent', accentColor || '#ffb300');
+  let activePlaceMarker = null;
+  let activeLabels = [];
+
+  function setPlaceHighlight(latlng, color, isSummit) {
+    if (activePlaceMarker) {
+      map.removeLayer(activePlaceMarker);
+      activePlaceMarker = null;
+    }
+    const size = isSummit ? 58 : 36;
+    const cls  = isSummit ? 'summit-highlight' : 'place-highlight';
+    activePlaceMarker = L.marker(latlng, {
+      icon: L.divIcon({
+        className: '',
+        html: `<div class="${cls}" style="--hc:${color}"></div>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2]
+      }),
+      interactive: false
+    }).addTo(map);
+  }
+
+  function spawnArriveFlash(latlng, color) {
+    const m = L.marker(latlng, {
+      icon: L.divIcon({
+        className: '',
+        html: `<div class="arrive-flash" style="--fc:${color}"></div>`,
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      }),
+      interactive: false
+    }).addTo(map);
+    setTimeout(() => map.removeLayer(m), 950);
+  }
+
+  function showPlaceLabel(latlng, text, color, isLong) {
+    const cls = isLong ? 'lbl-fade-long' : 'lbl-fade';
+    const m = L.marker(latlng, {
+      icon: L.divIcon({
+        className: '',
+        html: `<div class="${cls}" style="padding:4px 10px;border-radius:999px;background:rgba(8,10,16,0.86);border:1px solid ${color};color:#fff;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.75);transform:translate(-50%,-135%);">${text}</div>`,
+        iconSize: null,
+        iconAnchor: [0, 0]
+      }),
+      pane: 'placeNames',
+      interactive: false
+    }).addTo(map);
+    activeLabels.push(m);
+    setTimeout(() => {
+      map.removeLayer(m);
+      activeLabels = activeLabels.filter(x => x !== m);
+    }, isLong ? 5300 : 3300);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 5. SMART CAMERA & FULL-ROUTE FRAMING (DESKTOP + 9:16 STORY SAFE)
+  // ═══════════════════════════════════════════════════════════════════════════════
+  let autoCam = true;
+  let camBusyUntil = 0;
+
+  function getSafePadding() {
+    const isStory = document.body.classList.contains('ig-story');
+    if (isStory) {
+      return { paddingTopLeft: [24, 118], paddingBottomRight: [24, 128] };
+    }
+    return { paddingTopLeft: [96, 110], paddingBottomRight: [84, 115] };
+  }
+
+  function flyToRouteBounds(points, maxZoom = 8, duration = 1.35) {
+    if (!autoCam || !points || points.length === 0) return;
+    const bounds = L.latLngBounds(points);
+    const pad = getSafePadding();
+    camBusyUntil = performance.now() + duration * 1000 + 250;
+    map.flyToBounds(bounds, {
+      paddingTopLeft: pad.paddingTopLeft,
+      paddingBottomRight: pad.paddingBottomRight,
+      maxZoom,
+      duration,
+      easeLinearity: 0.25
     });
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════════
-  // 7. HUD, INFO PANEL & TRIP-JUMP STRIP
-  // ═══════════════════════════════════════════════════════════════════════════════
-  const SEASON_MAP = [
-    null,
-    ['❄️', 'Winter'], ['❄️', 'Winter'], ['🌸', 'Spring'], ['🌸', 'Spring'], ['☀️', 'Summer'],
-    ['🌧️', 'Monsoon'], ['🌧️', 'Monsoon'], ['🌧️', 'Monsoon'], ['🌧️', 'Monsoon'],
-    ['🍂', 'Autumn'], ['🍂', 'Autumn'], ['❄️', 'Winter']
-  ];
-
-  function getSeason(dateStr) {
-    const m = new Date(dateStr).getMonth() + 1;
-    return SEASON_MAP[m] || ['🌍', '2026'];
-  }
-
-  function setInfoPanel(w, fade) {
-    const el = document.getElementById('info');
-    const apply = () => {
-      const accent = w.tn === 0 ? '#94a3b8' : TC[w.tn];
-      el.style.setProperty('--hud-accent', accent);
-      document.getElementById('mode-label').textContent = w.tn === 0 ? '📍 NCR' : (MODE_TEXT[w.mode] || '');
-      document.getElementById('trip-tag').textContent   = w.t;
-      document.getElementById('trip-tag').style.color   = accent;
-      document.getElementById('loc-name').textContent   = w.n;
-
-      const descEl = document.getElementById('loc-desc');
-      if (w.desc) { descEl.textContent = w.desc; descEl.style.display = 'block'; }
-      else        { descEl.textContent = ''; descEl.style.display = 'none'; }
-
-      document.getElementById('loc-date').textContent = w.d;
-
-      const sb = document.getElementById('season-badge');
-      const [icon, label] = getSeason(w.d);
-      sb.textContent = `${icon} ${label}`;
-      sb.style.display = w.tn === 0 ? 'none' : 'inline-flex';
-
-      const eb = document.getElementById('elev-badge');
-      if (w.elev) { document.getElementById('elev-val').textContent = w.elev; eb.style.display = 'block'; }
-      else        { eb.style.display = 'none'; }
-
-      el.style.opacity = '1';
-    };
-
-    if (fade) {
-      el.style.opacity = '0.15';
-      setTimeout(apply, 160);
-    } else {
-      apply();
+  function frameTripCamera(tn) {
+    if (!autoCam) return;
+    const meta = TRIP_META[tn];
+    if (!meta) return;
+    if (meta.bounds) {
+      flyToRouteBounds(meta.bounds, meta.maxZoom || 8, 1.35);
+    } else if (meta.cam) {
+      camBusyUntil = performance.now() + 1500;
+      const isStory = document.body.classList.contains('ig-story');
+      const z = isStory ? Math.max(5, meta.zoom - 1) : meta.zoom;
+      map.flyTo(meta.cam, z, { duration: 1.25, easeLinearity: 0.25 });
     }
   }
 
-  function buildTripStrip() {
-    const strip = document.getElementById('trip-strip');
-    strip.innerHTML = '';
-    Object.entries(TRIP_META).forEach(([idStr, meta]) => {
-      const id = Number(idStr);
-      const btn = document.createElement('button');
-      btn.className = 'trip-pill';
-      btn.dataset.trip = id;
-      btn.style.setProperty('--pill-c', TC[id]);
-      btn.style.setProperty('--pill-glow', TC[id] + '66');
-      btn.innerHTML = `<span class="trip-dot"></span>${meta.short}`;
-      btn.onclick = () => jumpToTrip(id);
-      strip.appendChild(btn);
-    });
-  }
-
-  function updateTripStripActive(tripId) {
-    document.querySelectorAll('.trip-pill').forEach(pill => {
-      pill.classList.toggle('active', Number(pill.dataset.trip) === tripId);
-    });
+  function nudgeAutoCam(latlng) {
+    if (!autoCam || performance.now() < camBusyUntil) return;
+    const pt = map.latLngToContainerPoint(latlng);
+    const sz = map.getSize();
+    const mx = sz.x * 0.20;
+    const my = sz.y * 0.22;
+    if (pt.x < mx || pt.x > sz.x - mx || pt.y < my || pt.y > sz.y - my) {
+      camBusyUntil = performance.now() + 650;
+      map.panTo(latlng, { animate: true, duration: 0.55, easeLinearity: 0.25 });
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════════════════
-  // 8. DELTA-TIME INTERPOLATED ANIMATION ENGINE (60–144FPS LOCKED SYNC)
+  // 6. HIGH-PERFORMANCE O(1) CANVAS TRAIL & PLAYBACK ENGINE
   // ═══════════════════════════════════════════════════════════════════════════════
-  let frame = 0;
-  let frameFloat = 0;
-  let lastTickTime = 0;
-  let smoothHeading = 0;
-  let introPlayed = false;
-  let playing = false;
-  let raf = null;
-  let speedIdx = 1; // Default 1× smooth cinematic pace
-  let autoPauseTimer = null;
-  let slowRestoreTimer = null;
-  let savedSpeedIdx = 1;
-  let followMode = true; // Smart Auto-Cam enabled by default
-  let cleanRecord = false;
-
-  // Base rate: 36 distance-normalized vertices per second at 1× speed
-  const BASE_PTS_PER_SEC = 36;
+  // Base rate: 34 distance-normalized vertices per second at 1× speed for ultra-smooth pacing
+  const BASE_PTS_PER_SEC = 34;
   const SPEEDS       = [0.5, 1, 1.5, 2, 4, 8];
   const SPEED_LABELS = ['0.5×', '1×', '1.5×', '2×', '4×', '8×'];
 
-  let tripsVisited = new Set();
-  let placesVisited = new Set(['Greater Noida']);
-  let lastArrivedIdx = 0;
-  let lastDepartedTrip = 0;
-  let lastIconKey = '';
+  let speedIdx   = 1;
+  let playing    = false;
+  let curFloat   = 0;
+  let lastIntIdx = -1;
+  let lastTs     = 0;
+  let dwellUntil = 0;
+  let activeTrip = -1;
+  let visitedTrips  = new Set();
+  let visitedPlaces = new Set(['Greater Noida']);
+  let smoothHeading = 0;
+
+  let committedLayers = [];
+  let activeLine      = null;
+  let activeGlow      = null;
+  let activeLineLeg   = -1;
+
+  // O(1) 2-point live tip segment welded onto committed Canvas trail
+  let liveTipLine = null;
+  let liveTipGlow = null;
+  // Zero-allocation 4-point Canvas comet trail
+  let cometLine   = null;
+  let cometPts    = [];
+
+  let movingDot       = null;
   let cachedMoverRing = null;
+  let lastMoverKey    = '';
+  let destTarget      = null;
 
-  function commitVertex(f, silent = false) {
-    if (!path.length || f < 0 || f >= path.length) return;
-    const pt = path[f];
-    const { lat, lng, fromIdx, toIdx, tripId, mode } = pt;
+  function styleForMode(mode, color) {
+    if (mode === 'bus')   return { color, weight: 3.0, dashArray: '9 6',  opacity: 0.92 };
+    if (mode === 'train') return { color, weight: 3.6, dashArray: '14 6', opacity: 0.95 };
+    if (mode === 'trek')  return { color, weight: 2.6, dashArray: '3 6',  opacity: 0.96 };
+    return { color, weight: 3.2, dashArray: null, opacity: 0.94 };
+  }
 
-    // 1. Commit vertex to the active Canvas route segment in O(1)
-    if (tripId !== 0) {
-      const segKey = `${tripId}_${fromIdx}_${toIdx}_${mode}`;
-      if (segKey !== activeSegKey) {
-        activeSegObj = createTripSegment(tripId, mode);
-        activeSegKey = segKey;
-      }
-      appendVertexToSegment(activeSegObj, [lat, lng]);
+  function clearAllTrails() {
+    committedLayers.forEach(l => map.removeLayer(l));
+    committedLayers = [];
+    activeLine = null;
+    activeGlow = null;
+    activeLineLeg = -1;
+
+    if (liveTipLine) { map.removeLayer(liveTipLine); liveTipLine = null; }
+    if (liveTipGlow) { map.removeLayer(liveTipGlow); liveTipGlow = null; }
+    if (cometLine)   { map.removeLayer(cometLine);   cometLine   = null; }
+    cometPts = [];
+
+    if (activePlaceMarker) { map.removeLayer(activePlaceMarker); activePlaceMarker = null; }
+    if (destTarget)        { map.removeLayer(destTarget);        destTarget        = null; }
+    activeLabels.forEach(m => map.removeLayer(m));
+    activeLabels = [];
+  }
+
+  function ensureMover(latlng, mode, color) {
+    const key = `${mode}_${color}`;
+    if (!movingDot) {
+      movingDot = L.marker(latlng, {
+        icon: L.divIcon({
+          className: '',
+          html: `<div class="mover-container" style="--mc:${color}">
+                   <div class="mover-ring"><div class="mover-arrow"></div></div>
+                   <div class="mover-badge">${MODE_EMOJI[mode] || '🚗'}</div>
+                 </div>`,
+          iconSize: [44, 44],
+          iconAnchor: [22, 22]
+        }),
+        zIndexOffset: 900,
+        interactive: false
+      }).addTo(map);
+      cachedMoverRing = null;
+      lastMoverKey = key;
+    } else if (lastMoverKey !== key) {
+      movingDot.setIcon(L.divIcon({
+        className: '',
+        html: `<div class="mover-container" style="--mc:${color}">
+                 <div class="mover-ring"><div class="mover-arrow"></div></div>
+                 <div class="mover-badge">${MODE_EMOJI[mode] || '🚗'}</div>
+               </div>`,
+        iconSize: [44, 44],
+        iconAnchor: [22, 22]
+      }));
+      cachedMoverRing = null;
+      lastMoverKey = key;
     }
+    movingDot.setLatLng(latlng);
+  }
 
-    // 2. Detect JOURNEY DEPARTURE immediately (triggers spotlight & camera smoothly)
-    if (tripId !== 0 && tripId !== lastDepartedTrip) {
-      lastDepartedTrip = tripId;
-      tripsVisited.add(tripId);
-      document.getElementById('s-trips').textContent = tripsVisited.size;
-      spotlightTrip(tripId);
+  function updateDestTarget(wpIdx) {
+    if (destTarget) { map.removeLayer(destTarget); destTarget = null; }
+    const wp = WP[wpIdx];
+    if (!wp) return;
+    destTarget = L.marker(wp.p, {
+      icon: L.divIcon({
+        className: '',
+        html: `<div class="dest-target"></div>`,
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      }),
+      interactive: false
+    }).addTo(map);
+  }
 
-      if (!silent) {
-        const meta = TRIP_META[tripId];
-        if (meta) flyToBlur(meta.cam, meta.zoom, 1.85);
-      }
-    }
+  function commitVertex(idx) {
+    const pt = timelinePts[idx];
+    if (!pt) return;
 
-    // 3. Detect WAYPOINT ARRIVAL
-    if (fromIdx !== lastArrivedIdx) {
-      const w = WP[fromIdx];
-      lastArrivedIdx = fromIdx;
+    if (pt.legIdx !== activeLineLeg) {
+      const st = styleForMode(pt.mode, pt.color);
+      activeGlow = L.polyline([[pt.lat, pt.lng]], {
+        renderer: routeCanvas,
+        color: pt.color,
+        weight: st.weight + 5,
+        opacity: 0.22,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false
+      }).addTo(map);
 
-      placesVisited.add(w.n);
-      document.getElementById('s-places').textContent = placesVisited.size;
+      activeLine = L.polyline([[pt.lat, pt.lng]], {
+        renderer: routeCanvas,
+        color: st.color,
+        weight: st.weight,
+        dashArray: st.dashArray,
+        opacity: st.opacity,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false
+      }).addTo(map);
 
-      // Permanent waypoint dot grouped under its trip
-      if (w.tn !== 0) {
-        const grp = ensureTripGroup(w.tn);
-        const dot = L.circleMarker(w.p, {
-          renderer: routeCanvas,
-          radius: w.special ? 6 : 4,
-          color: TC[w.tn],
-          fillColor: w.special ? '#fff' : TC[w.tn],
-          fillOpacity: 1,
-          weight: 2,
-          opacity: 0.95
-        }).addTo(map);
-        grp.dots.push(dot);
-      }
+      committedLayers.push(activeGlow, activeLine);
+      activeLineLeg = pt.legIdx;
 
-      if (!silent) {
-        setInfoPanel(w, true);
-        updateMonthRibbon(w.d, w.tn === 0 ? '#ffb300' : TC[w.tn]);
-        updateDestPreview(WP[fromIdx + 1] || null);
-        updateHighlight(w);
-        if (w.tn !== 0) flashArrive(w.p, TC[w.tn]);
+      // Update live tip style to match new leg
+      if (liveTipGlow) { map.removeLayer(liveTipGlow); liveTipGlow = null; }
+      if (liveTipLine) { map.removeLayer(liveTipLine); liveTipLine = null; }
+      liveTipGlow = L.polyline([], {
+        renderer: routeCanvas,
+        color: pt.color,
+        weight: st.weight + 5,
+        opacity: 0.24,
+        lineCap: 'round',
+        interactive: false
+      }).addTo(map);
+      liveTipLine = L.polyline([], {
+        renderer: routeCanvas,
+        color: st.color,
+        weight: st.weight,
+        opacity: 0.98,
+        lineCap: 'round',
+        interactive: false
+      }).addTo(map);
 
-        // Scenic Landmark Spotlight Card (Real Photo)
-        if (w.spot || w.img) showSpotCard(w);
-
-        // South Mumbai close-up zoom
-        if (w.n === 'Haji Ali Dargah') {
-          flyToBlur([18.96, 72.82], 12, 1.8);
-        }
-
-        // Dramatic Chandrashila Summit pause + zoom onto the snow-capped peak
-        if (w.pauseAt && playing) {
-          if (autoPauseTimer) clearTimeout(autoPauseTimer);
-          playing = false;
-          if (raf) { cancelAnimationFrame(raf); raf = null; }
-
-          flyToBlur(w.p, 14, 1.8);
-
-          autoPauseTimer = setTimeout(() => {
-            autoPauseTimer = null;
-            flyToBlur([30.28, 78.62], 9, 1.6);
-            setTimeout(() => {
-              if (!playing) {
-                playing = true;
-                lastTickTime = performance.now();
-                document.getElementById('play-btn').innerHTML = '&#9646;&#9646; Pause';
-                raf = requestAnimationFrame(tick);
-              }
-            }, 1700);
-          }, 3800);
-        }
-
-        // Crisp Dehradun & Mussoorie sightseeing close-up
-        if (w.n === 'Mussoorie') {
-          flyToBlur([30.385, 78.065], 11, 1.7);
-        }
-
-        // Explicit zoom-out when departing regional hubs (e.g., Bandra Terminus -> Delhi, Dehradun -> NCR)
-        if (w.zoomOutTo) {
-          flyToBlur(w.zoomOutTo.c, w.zoomOutTo.z, 2.0);
-        }
-
-        // Smooth brief dwell pause at Eastern UP before departing on the next leg
-        if (w.dwellAt && playing) {
-          if (autoPauseTimer) clearTimeout(autoPauseTimer);
-          playing = false;
-          if (raf) { cancelAnimationFrame(raf); raf = null; }
-          autoPauseTimer = setTimeout(() => {
-            autoPauseTimer = null;
-            if (!playing) {
-              playing = true;
-              lastTickTime = performance.now();
-              document.getElementById('play-btn').innerHTML = '&#9646;&#9646; Pause';
-              raf = requestAnimationFrame(tick);
-            }
-          }, 1900);
-        }
-
-        // Scenic slowdown at Chopta & Tungnath
-        if (w.slowAt && playing) {
-          if (slowRestoreTimer) clearTimeout(slowRestoreTimer);
-          savedSpeedIdx = speedIdx;
-          speedIdx = 0; // Drop smoothly to 0.5× Scenic
-          document.getElementById('speed-btn').textContent = '0.5× Scenic';
-          slowRestoreTimer = setTimeout(() => {
-            speedIdx = savedSpeedIdx;
-            document.getElementById('speed-btn').textContent = SPEED_LABELS[speedIdx] + ' Speed';
-            slowRestoreTimer = null;
-          }, 3200);
-        }
-
-        // Floating place label (compact & offset cleanly in 9:16 / mobile)
-        if (w.tn !== 0 && !w.noLabel) {
-          const isSp = !!w.special;
-          const isCompact = igStoryMode || window.innerWidth <= 900;
-          const fadeClass = isSp ? 'lbl-fade-long' : 'lbl-fade';
-          const html = isSp
-            ? `<div class="${fadeClass}" style="background:rgba(8,10,16,0.92);color:#fff;font-size:${isCompact ? '11px' : '13px'};font-weight:900;padding:${isCompact ? '5px 10px' : '7px 14px'};border-radius:8px;border-left:3.5px solid ${TC[w.tn]};white-space:nowrap;box-shadow:0 0 24px rgba(251,191,36,0.5),0 4px 12px rgba(0,0,0,0.8);">⛰️ ${w.n} · 4,000m+${isCompact ? '' : '<br><span style="font-size:10px;font-weight:500;opacity:0.75">Nanda Devi · Trishul · Chaukhamba</span>'}</div>`
-            : `<div class="${fadeClass}" style="background:rgba(8,10,16,0.82);color:#fff;font-size:${isCompact ? '9.5px' : '11px'};font-weight:700;padding:${isCompact ? '3px 7px' : '4px 10px'};border-radius:6px;border-left:3px solid ${TC[w.tn]};white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.7);">${w.n}</div>`;
-
-          const lm = L.marker(w.p, {
-            icon: L.divIcon({ className: '', html, iconSize: null, iconAnchor: isCompact ? [-14, 18] : (isSp ? [-16, 16] : [-12, 12]) }),
-            pane: 'placeNames',
-            zIndexOffset: 1500
-          }).addTo(map);
-          labelMarkers.push(lm);
-          setTimeout(() => { try { map.removeLayer(lm); } catch (_) {} }, isSp ? 5400 : 3400);
-        }
-      }
+      updateDestTarget(pt.wpIdx);
+    } else {
+      activeGlow.addLatLng([pt.lat, pt.lng]);
+      activeLine.addLatLng([pt.lat, pt.lng]);
     }
   }
 
-  function renderInterpolatedHead(fFloat) {
-    if (!path.length) return;
-    const clamped = Math.max(0, Math.min(fFloat, path.length - 1));
-    const idx = Math.floor(clamped);
-    const nextIdx = Math.min(idx + 1, path.length - 1);
-    const frac = clamped - idx;
+  function updateHUDForWaypoint(wp) {
+    const color = TC[wp.tn] || '#ffb300';
+    const info  = document.getElementById('info');
+    info.style.setProperty('--hud-accent', color);
 
-    const p0 = path[idx];
-    const p1 = path[nextIdx];
-    if (!p0 || !p1) return;
+    document.getElementById('mode-label').textContent = MODE_TEXT[wp.mode] || '🚗 Road';
+    const tagEl = document.getElementById('trip-tag');
+    tagEl.textContent = wp.t || 'Base · NCR';
+    tagEl.style.color = color;
 
-    const lat = p0.lat + (p1.lat - p0.lat) * frac;
-    const lng = p0.lng + (p1.lng - p0.lng) * frac;
-    const { tripId, mode } = p0;
-
-    // 1. Update 2-point Canvas tip FIRST (O(1) per frame, 100% welded to badge)
-    if (activeSegObj && tripId !== 0) {
-      updateLiveTip(activeSegObj, [lat, lng]);
+    document.getElementById('loc-name').textContent = wp.n;
+    const descEl = document.getElementById('loc-desc');
+    if (wp.desc) {
+      descEl.textContent = wp.desc;
+      descEl.style.display = 'block';
     } else {
-      updateLiveTip(null, null);
+      descEl.style.display = 'none';
+    }
+    document.getElementById('loc-date').textContent = wp.d;
+
+    const seasonEl = document.getElementById('season-badge');
+    seasonEl.textContent = getSeasonBadge(wp.d);
+    seasonEl.style.display = 'inline-flex';
+
+    const elevBadge = document.getElementById('elev-badge');
+    if (wp.elev) {
+      document.getElementById('elev-val').textContent = wp.elev;
+      elevBadge.style.display = 'block';
+    } else {
+      elevBadge.style.display = 'none';
     }
 
-    // 2. Move upright transport badge to the EXACT same coordinate
-    movingDot.setLatLng([lat, lng]);
-    const iconKey = `${mode}_${tripId}`;
-    if (iconKey !== lastIconKey) {
-      movingDot.setIcon(buildMoverIcon(mode, TC[tripId] || '#ffb300'));
-      lastIconKey = iconKey;
-      const el = movingDot.getElement();
-      cachedMoverRing = el ? el.querySelector('.mover-ring') : null;
+    updateMonthRibbon(wp.d, color);
+
+    // Highlight active pill in trip strip
+    document.querySelectorAll('.trip-pill').forEach(p => {
+      p.classList.toggle('active', parseInt(p.dataset.tn, 10) === wp.tn);
+    });
+  }
+
+  function handleWaypointArrival(wpIdx, isSilentSeek = false) {
+    const wp = WP[wpIdx];
+    if (!wp) return;
+    const color = TC[wp.tn] || '#ffb300';
+
+    if (wp.tn > 0) visitedTrips.add(wp.tn);
+    if (wp.n && wp.n !== 'Greater Noida') visitedPlaces.add(wp.n);
+
+    document.getElementById('s-trips').textContent  = visitedTrips.size;
+    document.getElementById('s-places').textContent = visitedPlaces.size;
+
+    updateHUDForWaypoint(wp);
+
+    if (isSilentSeek) return;
+
+    spawnArriveFlash(wp.p, color);
+    setPlaceHighlight(wp.p, color, !!wp.special);
+    if (!wp.noLabel) {
+      showPlaceLabel(wp.p, wp.special ? `⛰️ ${wp.n}` : wp.n, color, !!wp.special);
+    }
+    showSpotlight(wp, color);
+
+    // Full-route zoom-out before major long-distance legs
+    if (wp.fitNextLeg && legBoundsMap[wpIdx]) {
+      flyToRouteBounds(legBoundsMap[wpIdx], wp.fitMaxZoom || 6, 1.45);
+    } else if (wp.camBounds) {
+      flyToRouteBounds(wp.camBounds, wp.camMaxZoom || 10, 1.35);
+    }
+
+    // Brief cinematic dwell/pause at key stops or summits
+    const now = performance.now();
+    if (wp.pauseAt) {
+      dwellUntil = now + 2600;
+      if (autoCam) {
+        camBusyUntil = now + 2400;
+        map.flyTo(wp.p, 12, { duration: 1.2, easeLinearity: 0.25 });
+      }
+    } else if (wp.dwellAt) {
+      const ms = typeof wp.dwellAt === 'number' ? wp.dwellAt : 1200;
+      dwellUntil = now + ms;
+    }
+
+    // Zoom into Mumbai coastline on arrival
+    if (wp.n === 'Mumbai' && autoCam) {
+      flyToRouteBounds([[18.915, 72.795], [19.108, 72.868]], 12, 1.35);
+    }
+  }
+
+  function renderFrameAt(floatIdx) {
+    const maxIdx = timelinePts.length - 1;
+    const clamped = Math.max(0, Math.min(maxIdx, floatIdx));
+    const idx = Math.floor(clamped);
+    const nextIdx = Math.min(maxIdx, idx + 1);
+    const frac = clamped - idx;
+
+    // Commit any newly passed integer vertices
+    while (lastIntIdx < idx) {
+      lastIntIdx++;
+      commitVertex(lastIntIdx);
+
+      // Check trip transition for smart camera framing
+      const pt = timelinePts[lastIntIdx];
+      if (pt.tn > 0 && pt.tn !== activeTrip) {
+        activeTrip = pt.tn;
+        frameTripCamera(activeTrip);
+      }
+
+      // Check waypoint arrivals
+      for (let w = 1; w < WP.length; w++) {
+        if (wpStartIdx[w] === lastIntIdx) {
+          handleWaypointArrival(w, false);
+        }
+      }
+    }
+
+    const p0 = timelinePts[idx];
+    const p1 = timelinePts[nextIdx];
+    const curLat = p0.lat + (p1.lat - p0.lat) * frac;
+    const curLng = p0.lng + (p1.lng - p0.lng) * frac;
+    const curPos = [curLat, curLng];
+
+    // 1. Update O(1) 2-point live tip segment
+    if (liveTipLine && liveTipGlow) {
+      const seg = [[p0.lat, p0.lng], curPos];
+      liveTipGlow.setLatLngs(seg);
+      liveTipLine.setLatLngs(seg);
+    }
+
+    // 2. Zero-allocation 4-point Canvas comet trail
+    cometPts.push(curPos);
+    if (cometPts.length > 5) cometPts.shift();
+    if (!cometLine) {
+      cometLine = L.polyline(cometPts, {
+        renderer: routeCanvas,
+        color: '#ffffff',
+        weight: 2.5,
+        opacity: 0.72,
+        lineCap: 'round',
+        interactive: false
+      }).addTo(map);
+    } else {
+      cometLine.setLatLngs(cometPts);
     }
 
     // 3. Smooth shortest-arc bearing rotation (cached DOM node, zero querySelector per frame)
+    ensureMover(curPos, p0.mode, p0.color);
     if (nextIdx > idx) {
       const targetDeg = calcBearing([p0.lat, p0.lng], [p1.lat, p1.lng]);
-      smoothHeading = lerpAngle(smoothHeading, targetDeg, 0.18);
+      smoothHeading = lerpAngle(smoothHeading, targetDeg, 0.12);
       if (!cachedMoverRing) {
         const el = movingDot.getElement();
         cachedMoverRing = el ? el.querySelector('.mover-ring') : null;
@@ -2139,307 +2034,262 @@
       }
     }
 
-    // 4. Pooled Canvas comet trail behind the moving badge
-    if (tripId !== 0 && speedIdx <= 3) {
-      updateSparkPool(lat, lng, TC[tripId] || '#ffb300');
+    // 4. Gentle Auto-Cam edge tracking
+    nudgeAutoCam(curPos);
+
+    // 5. Update progress bar
+    const pct = (clamped / maxIdx) * 100;
+    document.getElementById('prog-bar').style.width = pct.toFixed(2) + '%';
+  }
+
+  function tick(ts) {
+    if (!playing) return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (ts >= dwellUntil) {
+      const idx = Math.min(timelinePts.length - 1, Math.floor(curFloat));
+      const curWp = WP[timelinePts[idx].wpIdx];
+      const slowFactor = (curWp && curWp.slowAt) ? 0.48 : 1.0;
+      const step = BASE_PTS_PER_SEC * SPEEDS[speedIdx] * slowFactor * dt;
+
+      curFloat += step;
+      if (curFloat >= timelinePts.length - 1) {
+        curFloat = timelinePts.length - 1;
+        renderFrameAt(curFloat);
+        playing = false;
+        document.getElementById('play-btn').innerHTML = '&#9654; Play';
+        showYearEnd();
+        return;
+      }
+      renderFrameAt(curFloat);
     }
 
-    // 5. Smart Auto-Cam: gently glides if the vehicle nears viewport edge without fighting flyTo
-    if (followMode && !isCameraFlying) {
-      const now = performance.now();
-      if (now - lastAutoPanTime > 1500 && !map.getBounds().pad(-0.14).contains(L.latLng(lat, lng))) {
-        map.panTo([lat, lng], { animate: true, duration: 1.35, easeLinearity: 0.18 });
-        lastAutoPanTime = now;
+    requestAnimationFrame(tick);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 7. YEAR-END FINALE, SEEKING, TRIP JUMPS & CONTROLS
+  // ═══════════════════════════════════════════════════════════════════════════════
+  function seekToIndex(targetIdx, autoResume = false) {
+    const clamped = Math.max(0, Math.min(timelinePts.length - 1, Math.floor(targetIdx)));
+    clearAllTrails();
+    hideSpotlight();
+    document.getElementById('year-end').classList.remove('ye-open');
+
+    visitedTrips  = new Set();
+    visitedPlaces = new Set(['Greater Noida']);
+    lastIntIdx = -1;
+    curFloat   = clamped;
+    dwellUntil = 0;
+
+    for (let i = 0; i <= clamped; i++) {
+      commitVertex(i);
+    }
+    lastIntIdx = clamped;
+
+    let lastWp = 0;
+    for (let w = 0; w < WP.length; w++) {
+      if (wpStartIdx[w] <= clamped) {
+        lastWp = w;
+        if (WP[w].tn > 0) visitedTrips.add(WP[w].tn);
+        if (WP[w].n && WP[w].n !== 'Greater Noida') visitedPlaces.add(WP[w].n);
       }
     }
+    document.getElementById('s-trips').textContent  = visitedTrips.size;
+    document.getElementById('s-places').textContent = visitedPlaces.size;
 
-    document.getElementById('prog-bar').style.width = ((fFloat / (path.length - 1)) * 100) + '%';
-  }
+    const curPt = timelinePts[clamped];
+    activeTrip = curPt.tn;
+    updateHUDForWaypoint(WP[lastWp]);
+    ensureMover([curPt.lat, curPt.lng], curPt.mode, curPt.color);
 
-  function tick(now) {
-    if (!playing || !path.length) return;
-    if (!lastTickTime) lastTickTime = now;
-    const dt = Math.max(0, Math.min((now - lastTickTime) / 1000, 0.05)); // Clamp to [0, 0.05s] to prevent negative frame deltas or tab-switch jumps
-    lastTickTime = now;
+    const pct = (clamped / (timelinePts.length - 1)) * 100;
+    document.getElementById('prog-bar').style.width = pct.toFixed(2) + '%';
 
-    const curMult = (path[frame] && path[frame].speedMult) ? path[frame].speedMult : 1;
-    const advance = dt * BASE_PTS_PER_SEC * SPEEDS[speedIdx] * curMult;
-    const nextFloat = Math.max(0, Math.min(frameFloat + advance, path.length - 1));
-    const targetInt = Math.floor(nextFloat);
-
-    // Commit every passed vertex in exact sequential order
-    while (frame < targetInt) {
-      frame++;
-      commitVertex(frame, false);
-      if (!playing) {
-        frameFloat = frame;
-        renderInterpolatedHead(frameFloat);
-        return; // e.g., Chandrashila or Eastern UP dwell pause triggered
-      }
+    if (curPt.tn > 0) {
+      frameTripCamera(curPt.tn);
+    } else if (autoCam) {
+      map.flyTo([curPt.lat, curPt.lng], 8, { duration: 1.0 });
     }
 
-    frameFloat = nextFloat;
-    renderInterpolatedHead(frameFloat);
-
-    if (frameFloat >= path.length - 1) {
-      playing = false;
-      document.getElementById('play-btn').innerHTML = '&#9654; Replay';
-      document.getElementById('spot-card').classList.remove('spot-show');
-      updateLiveTip(null, null);
-      clearSparkPool();
-      if (destMarker) { try { map.removeLayer(destMarker); } catch (_) {} destMarker = null; }
-
-      // Grand Finale: fly out to all of India & re-illuminate all journeys!
-      flyToBlur(OVERVIEW_CENTER, OVERVIEW_ZOOM, 2.2);
-      illuminateAllTripsFinale();
-      setTimeout(showYearEnd, 1600);
-      return;
-    }
-
-    raf = requestAnimationFrame(tick);
-  }
-
-  // ── Jump directly to any Journey from the Pill Bar ───────────────────────────
-  function jumpToTrip(targetTripId) {
-    const targetFrame = tripStartFrame[targetTripId];
-    if (targetFrame === undefined) return;
-
-    const wasPlaying = playing;
-    clearAllMapState(false);
-
-    // Fast-forward silently up to targetFrame so prior journeys render as ghost trails
-    for (let f = 0; f < targetFrame; f++) {
-      commitVertex(f, true);
-    }
-
-    frame = targetFrame;
-    frameFloat = targetFrame;
-    lastDepartedTrip = 0;
-    commitVertex(frame, false);
-    renderInterpolatedHead(frameFloat);
-
-    if (wasPlaying) {
-      playing = true;
-      lastTickTime = performance.now();
-      document.getElementById('play-btn').innerHTML = '&#9646;&#9646; Pause';
-      raf = requestAnimationFrame(tick);
+    if (autoResume && !playing) {
+      togglePlay();
     }
   }
 
-  function startPlaybackNow() {
-    if (!path.length) return;
-    playing = true;
-    lastTickTime = performance.now();
-    document.getElementById('play-btn').innerHTML = '&#9646;&#9646; Pause';
-    raf = requestAnimationFrame(tick);
+  function showYearEnd() {
+    hideSpotlight();
+    if (autoCam) {
+      map.flyTo(OVERVIEW_CENTER, document.body.classList.contains('ig-story') ? 4 : OVERVIEW_ZOOM, {
+        duration: 1.8,
+        easeLinearity: 0.25
+      });
+    }
+
+    document.getElementById('ye-trips').textContent  = Object.keys(TRIP_META).length;
+    document.getElementById('ye-places').textContent = visitedPlaces.size;
+    document.getElementById('ye-states').textContent = 5;
+
+    const chipsEl = document.getElementById('ye-chips');
+    chipsEl.innerHTML = '';
+    Object.entries(TRIP_META).forEach(([tn, meta]) => {
+      const c = TC[tn] || '#ffb300';
+      const span = document.createElement('span');
+      span.className = 'ye-chip';
+      span.style.background = c + '22';
+      span.style.border = `1px solid ${c}66`;
+      span.style.color = '#fff';
+      span.textContent = meta.short;
+      chipsEl.appendChild(span);
+    });
+
+    setTimeout(() => {
+      document.getElementById('year-end').classList.add('ye-open');
+    }, 650);
+  }
+
+  function hideYearEnd() {
+    document.getElementById('year-end').classList.remove('ye-open');
+    restart();
+  }
+
+  function buildTripStrip() {
+    const strip = document.getElementById('trip-strip');
+    strip.innerHTML = '';
+    Object.entries(TRIP_META).forEach(([tnStr, meta]) => {
+      const tn = parseInt(tnStr, 10);
+      const c  = TC[tn] || '#ffb300';
+      const btn = document.createElement('button');
+      btn.className = 'trip-pill';
+      btn.dataset.tn = tn;
+      btn.style.setProperty('--pill-c', c);
+      btn.style.setProperty('--pill-glow', c + '66');
+      btn.innerHTML = `<span class="trip-dot"></span>${meta.short}`;
+      btn.onclick = () => {
+        const idx = tripFirstIdx[tn];
+        if (idx !== undefined) seekToIndex(idx, true);
+      };
+      strip.appendChild(btn);
+    });
   }
 
   function togglePlay() {
-    if (!path.length) return;
-    if (autoPauseTimer) { clearTimeout(autoPauseTimer); autoPauseTimer = null; }
-    if (frameFloat >= path.length - 1) restart();
-
-    if (!playing) {
-      // Brief cinematic opening title on fresh start from frame 0
-      if (frame === 0 && !introPlayed) {
-        introPlayed = true;
-        const overlay = document.getElementById('intro-overlay');
-        overlay.classList.add('show');
-        document.getElementById('play-btn').innerHTML = '&#9646;&#9646; Pause';
-        setTimeout(() => {
-          overlay.classList.remove('show');
-          startPlaybackNow();
-        }, 1600);
-        return;
-      }
-      startPlaybackNow();
-    } else {
-      playing = false;
-      document.getElementById('play-btn').innerHTML = '&#9654; Play';
-      if (raf) { cancelAnimationFrame(raf); raf = null; }
+    if (curFloat >= timelinePts.length - 1) {
+      restart();
+      return;
+    }
+    playing = !playing;
+    document.getElementById('play-btn').innerHTML = playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
+    if (playing) {
+      lastTs = 0;
+      requestAnimationFrame(tick);
     }
   }
 
+  function restart() {
+    playing = false;
+    seekToIndex(0, false);
+    if (autoCam) {
+      map.flyTo(BASE, 8, { duration: 1.0 });
+    }
+    playing = true;
+    lastTs = 0;
+    document.getElementById('play-btn').innerHTML = '&#10074;&#10074; Pause';
+    requestAnimationFrame(tick);
+  }
+
   function cycleSpeed() {
-    if (slowRestoreTimer) { clearTimeout(slowRestoreTimer); slowRestoreTimer = null; }
     speedIdx = (speedIdx + 1) % SPEEDS.length;
-    document.getElementById('speed-btn').textContent = SPEED_LABELS[speedIdx] + ' Speed';
+    document.getElementById('speed-btn').textContent = `${SPEED_LABELS[speedIdx]} Speed`;
   }
 
   function toggleFollow() {
-    followMode = !followMode;
+    autoCam = !autoCam;
     const btn = document.getElementById('follow-btn');
-    btn.textContent = followMode ? '🎥 Auto-Cam' : '🎥 Free Cam';
-    btn.classList.toggle('active-btn', followMode);
+    btn.classList.toggle('active-btn', autoCam);
+    btn.textContent = autoCam ? '🎥 Auto-Cam' : '🎥 Free Cam';
   }
 
   let toastTimer = null;
   function toggleCleanRecord() {
-    cleanRecord = !cleanRecord;
-    document.body.classList.toggle('clean-record', cleanRecord);
+    const active = document.body.classList.toggle('clean-record');
+    document.getElementById('record-btn').classList.toggle('active-btn', active);
     const toast = document.getElementById('record-toast');
-    if (cleanRecord) {
+    if (active) {
       toast.style.opacity = '1';
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2400);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2600);
     } else {
       toast.style.opacity = '0';
     }
   }
 
-  let igStoryMode = false;
   function toggleIGStory() {
-    igStoryMode = !igStoryMode;
-    document.body.classList.toggle('ig-story', igStoryMode);
-    const btn = document.getElementById('ig-btn');
-    btn.classList.toggle('active-btn', igStoryMode);
-    btn.textContent = igStoryMode ? '🖥️ Fullscreen' : '📱 9:16 Story';
-    setTimeout(() => { map.invalidateSize(); }, 250);
+    const active = document.body.classList.toggle('ig-story');
+    document.getElementById('ig-btn').classList.toggle('active-btn', active);
+    setTimeout(() => {
+      map.invalidateSize({ animate: false });
+      if (activeTrip > 0) frameTripCamera(activeTrip);
+    }, 120);
   }
 
-  function clearAllMapState(flyHome = true) {
-    playing = false;
-    if (raf) { cancelAnimationFrame(raf); raf = null; }
-    if (autoPauseTimer)   { clearTimeout(autoPauseTimer);   autoPauseTimer = null; }
-    if (slowRestoreTimer) { clearTimeout(slowRestoreTimer); slowRestoreTimer = null; }
-    if (spotTimer)        { clearTimeout(spotTimer);        spotTimer = null; }
-
-    document.getElementById('year-end').classList.remove('ye-open');
-    document.getElementById('spot-card').classList.remove('spot-show');
-    document.getElementById('play-btn').innerHTML = '&#9654; Play';
-    document.getElementById('speed-btn').textContent = SPEED_LABELS[speedIdx] + ' Speed';
-
-    if (highlightMarker) { try { map.removeLayer(highlightMarker); } catch (_) {} highlightMarker = null; }
-    if (destMarker)      { try { map.removeLayer(destMarker); } catch (_) {} destMarker = null; }
-
-    Object.keys(tripLayers).forEach(id => {
-      tripLayers[id].segments.forEach(s => {
-        try { map.removeLayer(s.outer); } catch (_) {}
-        try { map.removeLayer(s.mid); } catch (_) {}
-        try { map.removeLayer(s.core); } catch (_) {}
-      });
-      tripLayers[id].dots.forEach(d => { try { map.removeLayer(d); } catch (_) {} });
-      delete tripLayers[id];
-    });
-
-    labelMarkers.forEach(l => { try { map.removeLayer(l); } catch (_) {} });
-    labelMarkers.length = 0;
-
-    frame = 0;
-    frameFloat = 0;
-    lastTickTime = 0;
-    introPlayed = false;
-    lastArrivedIdx = 0;
-    lastDepartedTrip = 0;
-    currentSpotlightTrip = 0;
-    activeSegObj = null;
-    activeSegKey = '';
-    lastIconKey = '';
-    cachedMoverRing = null;
-    tipStyleKey = '';
-    updateLiveTip(null, null);
-    clearSparkPool();
-
-    tripsVisited = new Set();
-    placesVisited = new Set(['Greater Noida']);
-
-    movingDot.setLatLng(BASE);
-    movingDot.setIcon(buildMoverIcon('car', '#ffb300'));
-    setInfoPanel(WP[0], false);
-    updateMonthRibbon(WP[0].d, '#ffb300');
-    updateTripStripActive(0);
-
-    document.getElementById('s-trips').textContent  = '0';
-    document.getElementById('s-places').textContent = '1';
-    document.getElementById('prog-bar').style.width = '0%';
-
-    if (flyHome) flyToBlur(OVERVIEW_CENTER, OVERVIEW_ZOOM, 1.5);
-  }
-
-  function restart() {
-    clearAllMapState(true);
-  }
-
-  // ── Year-End Summary Sidebar ──────────────────────────────────────────────────
-  function showYearEnd() {
-    function countUp(el, target, ms) {
-      let n = 0;
-      const step = target / (ms / 36);
-      const iv = setInterval(() => {
-        n = Math.min(n + step, target);
-        el.textContent = Math.round(n);
-        if (n >= target) clearInterval(iv);
-      }, 36);
-    }
-
-    const chips = document.getElementById('ye-chips');
-    chips.innerHTML = '';
-    Object.entries(TRIP_META).forEach(([idStr, meta]) => {
-      const id = Number(idStr);
-      const c = document.createElement('div');
-      c.className = 'ye-chip';
-      c.style.cssText = `background:${TC[id]}22;color:${TC[id]};border:1px solid ${TC[id]}55`;
-      c.textContent = meta.short;
-      chips.appendChild(c);
-    });
-
-    ['ye-trips', 'ye-places', 'ye-states'].forEach(id => {
-      document.getElementById(id).textContent = '0';
-    });
-
-    document.getElementById('year-end').classList.add('ye-open');
-    setTimeout(() => countUp(document.getElementById('ye-trips'),  tripsVisited.size,  850), 350);
-    setTimeout(() => countUp(document.getElementById('ye-places'), placesVisited.size, 850), 550);
-    setTimeout(() => countUp(document.getElementById('ye-states'), 4,                  850), 750);
-  }
-
-  function hideYearEnd() {
-    document.getElementById('year-end').classList.remove('ye-open');
-    setTimeout(restart, 550);
-  }
-
-  // ── Keyboard Shortcuts (Space = Play/Pause, H = Clean Record, S = 9:16 Story, R = Restart) ───
-  window.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-    if (e.code === 'Space') {
-      e.preventDefault();
-      togglePlay();
-    } else if (e.key === 'h' || e.key === 'H') {
-      toggleCleanRecord();
-    } else if (e.key === 's' || e.key === 'S') {
-      toggleIGStory();
-    } else if (e.key === 'r' || e.key === 'R') {
-      restart();
-    }
-  });
-
-  // ── Clickable Timeline Progress Bar Scrubber ──────────────────────────────────
-  document.getElementById('prog-track').addEventListener('click', e => {
-    if (!path.length) return;
+  // Click-to-seek on bottom progress bar
+  document.getElementById('prog-track').addEventListener('click', (e) => {
+    if (!timelinePts.length) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const targetFrame = Math.floor(ratio * (path.length - 1));
-
-    const wasPlaying = playing;
-    clearAllMapState(false);
-
-    for (let f = 0; f < targetFrame; f++) {
-      commitVertex(f, true);
-    }
-
-    frame = targetFrame;
-    frameFloat = targetFrame;
-    lastDepartedTrip = 0;
-    commitVertex(frame, false);
-    renderInterpolatedHead(frameFloat);
-
-    if (wasPlaying) {
-      startPlaybackNow();
-    }
+    seekToIndex(ratio * (timelinePts.length - 1), false);
   });
 
-  // Boot route loader
-  loadAllRoutes();
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'r' || e.key === 'R') restart();
+    else if (e.key === 'h' || e.key === 'H') toggleCleanRecord();
+    else if (e.key === 's' || e.key === 'S') toggleIGStory();
+    else if (e.key === 'f' || e.key === 'F') toggleFollow();
+  });
+
+  window.addEventListener('resize', () => {
+    map.invalidateSize({ animate: false });
+  });
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // 8. BOOTSTRAP ON WINDOW LOAD
+  // ═══════════════════════════════════════════════════════════════════════════════
+  window.onload = async function () {
+    try {
+      await loadAllRoutes();
+      buildTripStrip();
+
+      // Fade out loader and reveal UI
+      const loader = document.getElementById('loader');
+      loader.style.opacity = '0';
+      setTimeout(() => { loader.style.display = 'none'; }, 600);
+
+      ['month-ribbon', 'info', 'stats', 'year-wm', 'legend', 'trip-strip', 'controls', 'prog-track']
+        .forEach(id => { document.getElementById(id).style.display = ''; });
+
+      // Position initial marker & HUD at Greater Noida
+      seekToIndex(0, false);
+
+      // Brief cinematic opening title card, then auto-start playback
+      const intro = document.getElementById('intro-overlay');
+      intro.classList.add('show');
+      setTimeout(() => {
+        intro.classList.remove('show');
+        setTimeout(() => {
+          if (!playing) togglePlay();
+        }, 500);
+      }, 1600);
+    } catch (err) {
+      console.error('Initialization error:', err);
+      document.getElementById('loader-text').textContent = 'Could not load routes. Please refresh.';
+    }
+  };
   </script>
 </body>
 </html>
